@@ -6,20 +6,20 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Loups-Garous">
-<meta name="theme-color" content="#0A0E14">
+<meta name="theme-color" content="#140705">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Loups-Garous de Thiercelieux - MJ</title>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
 :root{
-  --noir:#0A0E14;--noir2:#111823;--noir3:#182233;
-  /* --violet* = bleu nuit / clair de lune (accent structurel principal) */
-  --violet:#16294F;--violet2:#2F5DA6;--violet3:#6FA8DC;
+  --noir:#140705;--noir2:#1E0B08;--noir3:#2A120D;
+  /* --violet* = rouge brique/rouille (accent structurel principal, distinct du rouge sang des Loups) */
+  --violet:#5C1810;--violet2:#A8451F;--violet3:#D97A4A;
   --or:#C8960C;--or2:#E8B820;
   --creme:#F0EBE0;--creme2:#C8C0B0;
   --rouge:#8B1A1A;--rouge2:#C43030;
   --vert:#1A5C2A;--vert2:#2E8B45;
-  --gris:#2E3A4A;--gris2:#5A6B80;
+  --gris:#3A2620;--gris2:#6B5048;
 }
 body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;background:var(--noir);color:var(--creme);min-height:100vh;overflow-x:hidden;}
 
@@ -30,10 +30,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-se
 @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 
 /* ===== SETUP ===== */
-#screen-setup{display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:calc(32px + env(safe-area-inset-top)) 16px 32px;background:radial-gradient(ellipse at 50% 25%,#16294F 0%,var(--noir) 70%);}
+#screen-setup{display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:calc(32px + env(safe-area-inset-top)) 16px 32px;background:radial-gradient(ellipse at 50% 25%,#5C1810 0%,var(--noir) 70%);}
 .logo-title{font-family:Georgia,serif;font-size:clamp(1.7rem,5.4vw,3.2rem);font-weight:700;letter-spacing:.08em;color:var(--creme);text-align:center;margin-bottom:6px;line-height:1.15;}
 .logo-sub{font-family:Georgia,serif;font-size:.85rem;letter-spacing:.35em;color:var(--or);text-align:center;text-transform:uppercase;margin-bottom:36px;}
-.setup-card{background:var(--noir2);border:1px solid var(--violet);border-radius:12px;padding:28px;width:100%;max-width:600px;box-shadow:0 0 50px rgba(22,41,79,.5);}
+.setup-card{background:var(--noir2);border:1px solid var(--violet);border-radius:12px;padding:28px;width:100%;max-width:600px;box-shadow:0 0 50px rgba(92,24,16,.5);}
 .setup-tabs{display:flex;border-bottom:1px solid var(--gris);margin-bottom:24px;}
 .stab{flex:1;padding:10px;background:none;border:none;color:var(--gris2);font-size:.78rem;letter-spacing:.1em;font-family:Georgia,serif;cursor:pointer;text-transform:uppercase;border-bottom:2px solid transparent;transition:all .15s;}
 .stab.active{color:var(--or);border-bottom-color:var(--or);}
@@ -49,7 +49,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-se
 .role-grid::-webkit-scrollbar{width:3px;}.role-grid::-webkit-scrollbar-thumb{background:var(--violet);border-radius:2px;}
 .rtog{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:6px;border:1px solid var(--gris);background:var(--noir3);cursor:pointer;transition:all .15s;user-select:none;}
 .rtog:hover{border-color:var(--violet2);}
-.rtog.active{border-color:var(--violet3);background:rgba(47,93,166,.2);}
+.rtog.active{border-color:var(--violet3);background:rgba(168,69,31,.2);}
 .rtog.active.inf{border-color:var(--rouge2);background:rgba(139,26,26,.2);}
 .rtog.active.neu{border-color:var(--vert2);background:rgba(26,92,42,.2);}
 .rdot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
@@ -86,7 +86,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-se
 .btn-primary{width:100%;padding:16px;background:linear-gradient(135deg,var(--violet),var(--violet2));border:none;border-radius:8px;color:var(--creme);font-family:Georgia,serif;font-size:.95rem;letter-spacing:.12em;cursor:pointer;transition:all .2s;}
 .btn-primary:hover{background:linear-gradient(135deg,var(--violet2),var(--violet3));transform:translateY(-1px);}
 .btn-sec{width:100%;padding:12px;background:transparent;border:1px solid var(--violet);border-radius:8px;color:var(--violet3);font-family:Georgia,serif;font-size:.8rem;letter-spacing:.08em;cursor:pointer;margin-bottom:8px;transition:all .15s;}
-.btn-sec:hover{background:rgba(47,93,166,.15);}
+.btn-sec:hover{background:rgba(168,69,31,.15);}
 
 /* ===== GAME LAYOUT ===== */
 #screen-game{display:none;height:100vh;overflow:hidden;}
@@ -101,7 +101,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-se
 .players-list::-webkit-scrollbar{width:3px;}.players-list::-webkit-scrollbar-thumb{background:var(--violet);border-radius:2px;}
 
 .pcard{display:flex;align-items:center;justify-content:space-between;padding:7px 9px;border-radius:7px;border:1px solid transparent;margin-bottom:3px;transition:all .15s;}
-.pcard:hover:not(.elim){border-color:var(--violet2);background:rgba(47,93,166,.08);}
+.pcard:hover:not(.elim){border-color:var(--violet2);background:rgba(168,69,31,.08);}
 .pcard.elim{opacity:.3;}
 .pcard.night-hi{border-color:var(--or)!important;background:rgba(200,150,12,.1)!important;}
 .pcard.couple-hi{border-color:var(--vert2)!important;background:rgba(46,139,69,.08)!important;}
@@ -122,7 +122,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-se
 
 .score-bar{padding:8px 12px;border-top:1px solid var(--gris);display:grid;grid-template-columns:1fr 1fr;gap:6px;}
 .sc-item{text-align:center;padding:6px;border-radius:5px;}
-.sc-item.chr{background:rgba(22,41,79,.4);border:1px solid var(--violet);}
+.sc-item.chr{background:rgba(92,24,16,.4);border:1px solid var(--violet);}
 .sc-item.inf{background:rgba(139,26,26,.3);border:1px solid var(--rouge);}
 .sc-num{font-family:Georgia,serif;font-size:1.2rem;font-weight:700;}
 .sc-item.chr .sc-num{color:var(--violet3);}.sc-item.inf .sc-num{color:var(--rouge2);}
@@ -175,7 +175,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-se
 
 /* Info boxes */
 .info-box{border-radius:8px;padding:12px 16px;margin-bottom:12px;}
-.info-box.violet{background:rgba(22,41,79,.35);border:1px solid rgba(47,93,166,.45);}
+.info-box.violet{background:rgba(92,24,16,.35);border:1px solid rgba(168,69,31,.45);}
 .info-box.rouge{background:rgba(139,26,26,.2);border:1px solid rgba(196,48,48,.4);}
 .info-box.or{background:rgba(200,150,12,.1);border:1px solid rgba(200,150,12,.35);}
 .info-box.vert{background:rgba(26,92,42,.2);border:1px solid rgba(46,139,69,.4);}
@@ -203,12 +203,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-se
 /* Sorcière pouvoirs */
 .ministre-btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
 .minist-btn{padding:8px 16px;border-radius:6px;border:1px solid var(--violet);background:transparent;color:var(--violet3);font-size:.78rem;cursor:pointer;transition:all .15s;}
-.minist-btn:hover{background:rgba(47,93,166,.2);}
+.minist-btn:hover{background:rgba(168,69,31,.2);}
 .minist-btn.used{border-color:var(--gris);color:var(--gris2);cursor:default;text-decoration:line-through;}
 .minist-btn.used:hover{background:transparent;}
 
 /* Rôle reveal (Voyante) */
-.role-reveal{display:inline-block;margin-top:8px;padding:6px 14px;border-radius:6px;border:1px solid var(--violet3);background:rgba(47,93,166,.2);font-size:.82rem;font-weight:600;color:var(--violet3);}
+.role-reveal{display:inline-block;margin-top:8px;padding:6px 14px;border-radius:6px;border:1px solid var(--violet3);background:rgba(168,69,31,.2);font-size:.82rem;font-weight:600;color:var(--violet3);}
 .role-reveal.inf{border-color:var(--rouge2);background:rgba(196,48,48,.2);color:var(--rouge2);}
 
 /* Fin de nuit */
@@ -227,7 +227,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-se
 .btn-skip:hover{border-color:var(--creme2);color:var(--creme2);}
 
 /* Night log */
-.night-log{background:rgba(22,41,79,.15);border:1px solid rgba(47,93,166,.3);border-radius:7px;padding:12px 16px;margin-top:12px;}
+.night-log{background:rgba(92,24,16,.15);border:1px solid rgba(168,69,31,.3);border-radius:7px;padding:12px 16px;margin-top:12px;}
 .nl-title{font-size:.6rem;letter-spacing:.18em;color:var(--violet3);text-transform:uppercase;margin-bottom:7px;}
 .nl-item{font-size:.75rem;color:var(--creme2);padding:2px 0;display:flex;gap:8px;}
 .nl-item .nl-role{color:var(--violet3);font-weight:600;min-width:130px;}
@@ -279,7 +279,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-se
 .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:flex;align-items:center;justify-content:center;}
 .reveal-overlay{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;cursor:pointer;}
 .reveal-overlay.inf{background:rgba(60,0,0,.97);}
-.reveal-overlay.chr{background:rgba(8,14,28,.97);}
+.reveal-overlay.chr{background:rgba(24,10,6,.97);}
 .reveal-overlay.jou{background:rgba(40,28,0,.97);}
 .reveal-nom{font-size:.8rem;letter-spacing:.25em;text-transform:uppercase;margin-bottom:16px;opacity:.7;}
 .reveal-role{font-family:Georgia,serif;font-size:clamp(2.5rem,10vw,4rem);font-weight:700;text-align:center;margin-bottom:32px;}
@@ -376,7 +376,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-se
 
     <!-- Panneau 2 : attribution -->
     <div class="spanel" id="sp1">
-      <div id="assignModeNote" style="display:none;background:rgba(22,41,79,.3);border:1px solid rgba(47,93,166,.45);border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:.8rem;color:var(--creme2);line-height:1.5;">Mode « Pendant la Nuit 1 » actif : l'attribution des rôles se fera en direct au fil de la première nuit. Vous pouvez tout de même saisir les noms des joueurs ci-dessous, ou démarrer directement.</div>
+      <div id="assignModeNote" style="display:none;background:rgba(92,24,16,.3);border:1px solid rgba(168,69,31,.45);border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:.8rem;color:var(--creme2);line-height:1.5;">Mode « Pendant la Nuit 1 » actif : l'attribution des rôles se fera en direct au fil de la première nuit. Vous pouvez tout de même saisir les noms des joueurs ci-dessous, ou démarrer directement.</div>
       <label class="field-label">Nom du joueur &amp; rôle attribué</label>
       <div class="assign-grid" id="assignGrid"></div>
       <label class="field-label">Capitaine (titre honorifique)</label>
@@ -1859,7 +1859,7 @@ function renderNightStep(area, seq){
   if(role.id==='chienloup'){
     const chosen=S.chienLoupChoice;
     ctxHTML=`<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
-      <button onclick="setChienLoupChoice('village')" style="flex:1;min-width:150px;padding:14px;border-radius:8px;border:1px solid ${chosen==='village'?'var(--violet3)':'var(--gris)'};background:${chosen==='village'?'rgba(47,93,166,.2)':'var(--noir3)'};color:${chosen==='village'?'var(--violet3)':'var(--creme2)'};font-family:Georgia,serif;font-size:.85rem;cursor:pointer;-webkit-appearance:none;">🏘️ Rejoindre le Village</button>
+      <button onclick="setChienLoupChoice('village')" style="flex:1;min-width:150px;padding:14px;border-radius:8px;border:1px solid ${chosen==='village'?'var(--violet3)':'var(--gris)'};background:${chosen==='village'?'rgba(168,69,31,.2)':'var(--noir3)'};color:${chosen==='village'?'var(--violet3)':'var(--creme2)'};font-family:Georgia,serif;font-size:.85rem;cursor:pointer;-webkit-appearance:none;">🏘️ Rejoindre le Village</button>
       <button onclick="setChienLoupChoice('loups')" style="flex:1;min-width:150px;padding:14px;border-radius:8px;border:1px solid ${chosen==='loups'?'var(--rouge2)':'var(--gris)'};background:${chosen==='loups'?'rgba(196,48,48,.2)':'var(--noir3)'};color:${chosen==='loups'?'var(--rouge2)':'var(--creme2)'};font-family:Georgia,serif;font-size:.85rem;cursor:pointer;-webkit-appearance:none;">🐺 Rejoindre les Loups-Garous</button>
     </div>
     ${chosen?`<div class="info-box ${chosen==='loups'?'rouge':'violet'}" style="margin-top:12px"><p>Choix enregistré : <strong>${chosen==='loups'?'Loups-Garous':'Village'}</strong>.</p></div>`:''}`;
@@ -1887,7 +1887,7 @@ function renderNightStep(area, seq){
       const rows=comedienCards.map(rid=>{
         const rd=getRDef(rid);
         const used=S.comedienUsed.has(rid);
-        return `<button onclick="toggleComedienUsed('${rid}')" style="width:100%;text-align:left;margin-bottom:8px;padding:12px;border-radius:8px;border:1px solid ${used?'var(--gris)':'var(--violet3)'};background:${used?'rgba(255,255,255,.03)':'rgba(47,93,166,.15)'};color:${used?'var(--gris2)':'var(--violet3)'};font-family:Georgia,serif;font-size:.85rem;cursor:pointer;-webkit-appearance:none;text-decoration:${used?'line-through':'none'};">${rd?rd.nom:rid}${used?' — déjà utilisée':''}</button>`;
+        return `<button onclick="toggleComedienUsed('${rid}')" style="width:100%;text-align:left;margin-bottom:8px;padding:12px;border-radius:8px;border:1px solid ${used?'var(--gris)':'var(--violet3)'};background:${used?'rgba(255,255,255,.03)':'rgba(168,69,31,.15)'};color:${used?'var(--gris2)':'var(--violet3)'};font-family:Georgia,serif;font-size:.85rem;cursor:pointer;-webkit-appearance:none;text-decoration:${used?'line-through':'none'};">${rd?rd.nom:rid}${used?' — déjà utilisée':''}</button>`;
       }).join('');
       ctxHTML=`<div class="info-box violet" style="margin-bottom:10px"><p>Le Comédien peut choisir CE SOIR d'utiliser le pouvoir d'une des cartes ci-dessous (une seule fois par carte, pour toute la partie). Appliquez son effet manuellement puis marquez-la comme utilisée.</p></div>${rows}`;
     }
@@ -1974,14 +1974,14 @@ function renderNightStep(area, seq){
       const btn=document.createElement('button');
       btn.id='hackOpenBtn';
       btn.setAttribute('onclick','openVoyanteReveal(this)');
-      btn.style.cssText='display:none;width:100%;padding:22px 16px;border-radius:10px;text-align:center;cursor:pointer;border:2px solid #6FA8DC;background:rgba(22,41,79,.35);margin-top:16px;-webkit-appearance:none;';
-      btn.innerHTML=`<div class="hob-name" style="font-family:Georgia,serif;font-size:1.4rem;font-weight:700;color:#6FA8DC;margin-bottom:8px;"></div>
-        <div class="hob-sub" style="font-size:.65rem;letter-spacing:.18em;color:#6FA8DC;text-transform:uppercase;opacity:.7;">▶ Appuyer pour révéler en plein écran</div>`;
+      btn.style.cssText='display:none;width:100%;padding:22px 16px;border-radius:10px;text-align:center;cursor:pointer;border:2px solid #D97A4A;background:rgba(92,24,16,.35);margin-top:16px;-webkit-appearance:none;';
+      btn.innerHTML=`<div class="hob-name" style="font-family:Georgia,serif;font-size:1.4rem;font-weight:700;color:#D97A4A;margin-bottom:8px;"></div>
+        <div class="hob-sub" style="font-size:.65rem;letter-spacing:.18em;color:#D97A4A;text-transform:uppercase;opacity:.7;">▶ Appuyer pour révéler en plein écran</div>`;
       placeholder.appendChild(btn);
       // Restaurer l'état si un joueur était déjà sélectionné (ex : retour arrière)
       if(S.hackReveal){
         const c=S.hackReveal.couleurCamp;
-        const color=c==='inf'?'#C43030':c==='jou'?'#C8960C':'#6FA8DC';
+        const color=c==='inf'?'#C43030':c==='jou'?'#C8960C':'#D97A4A';
         btn.style.display='block';
         btn.style.borderColor=color;
         btn.setAttribute('data-nom',S.hackReveal.nom);
@@ -2069,7 +2069,7 @@ function toggleNSel(stepIdx,jid,maxSel,colorClass){
       const hackBtn=document.getElementById('hackOpenBtn');
       if(hackBtn){
         const c=couleurCamp;
-        const color=c==='inf'?'#C43030':'#6FA8DC';
+        const color=c==='inf'?'#C43030':'#D97A4A';
         hackBtn.style.display='block';
         hackBtn.style.borderColor=color;
         hackBtn.setAttribute('data-nom',j.nom);
@@ -2571,7 +2571,7 @@ function renderVictoire(area){
   const vt=S.victoryType||'village';
   const configs={
     village:{
-      icon:'🏘️',bg:'linear-gradient(160deg,#0A1A3A 0%,#071020 100%)',accent:'#6FA8DC',
+      icon:'🏘️',bg:'linear-gradient(160deg,#4A2410 0%,#1F0F05 100%)',accent:'#D97A4A',
       title:'Le Village a gagné !',
       desc:'Tous les Loups-Garous ont été démasqués et éliminés. Thiercelieux peut enfin dormir en paix.'
     },
@@ -2596,7 +2596,7 @@ function renderVictoire(area){
       desc:'Tous les survivants dansent sous son charme, loups y compris. Plus personne ne peut s\'opposer à lui.'
     },
     secte:{
-      icon:'🕯️',bg:'linear-gradient(160deg,#2A0A0A 0%,#150505 100%)',accent:'#B33A3A',
+      icon:'🕯️',bg:'linear-gradient(160deg,#2A0A1A 0%,#150510 100%)',accent:'#B3406B',
       title:'L\'Abominable Sectaire a gagné !',
       desc:'Tous les survivants sont désormais membres de sa secte, loups et villageois confondus. Il remporte la partie seul.'
     },
