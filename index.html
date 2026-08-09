@@ -312,6 +312,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-se
   <div class="logo-title">LOUPS-GAROUS<br>DE THIERCELIEUX</div>
   <div class="logo-sub">Outil du Maître du Jeu</div>
   <div class="setup-card">
+    <div class="duoBarSlot" style="margin-bottom:16px;background:var(--noir3);border:1px solid var(--gris);border-radius:8px;padding:10px 12px;"></div>
     <div class="setup-tabs">
       <button class="stab active" onclick="switchTab(0)">① Joueurs & Rôles</button>
       <button class="stab" onclick="switchTab(1)">② Attribution</button>
@@ -409,7 +410,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-se
         <h3>Joueurs</h3>
         <div class="sage-indicator" onclick="openCapitaineModal()" id="sageIndicator">⭐ Capitaine : —</div>
       </div>
-      <div id="duoBar" style="padding:8px 10px;border-bottom:1px solid var(--gris);"></div>
+      <div class="duoBarSlot" style="padding:8px 10px;border-bottom:1px solid var(--gris);"></div>
       <div class="players-list" id="playersList"></div>
       <div class="score-bar">
         <div class="sc-item chr"><div class="sc-num" id="scAlive">—</div><div class="sc-lbl">En jeu</div></div>
@@ -718,6 +719,8 @@ let S = {
   duoOtherConnected: false,  // l'autre village a-t-il rejoint le code ?
   duoSendTargetId: null,     // joueur en attente de confirmation d'envoi
   duoPendingImport: null,    // {id,fromVillage,playerName,roleId} transfert entrant en attente d'accueil
+  duoQueuedImports: [],      // transferts reçus avant même le démarrage de CETTE partie (traités une fois lancée)
+  gameStarted: false,        // true une fois "Commencer la partie" cliqué
   // Alternance : altMap[key] = 'pair'|'impair'  (quelle nuit le rôle est actif)
   altMap: {loupblanc:'impair'},
 };
@@ -968,6 +971,7 @@ buildRoleGrid();
 buildAltSection();
 updatePreselection();
 updateRatio();
+renderDuoBar();
 
 // ============================================================
 // START
@@ -1010,9 +1014,15 @@ function startGame(){
   S.comedienUsed=new Set(); S.gitaneUsed=false; S.jugeBegueUsed=false; S.jugeBeguePending=false;
   const voleurJ=S.joueurs.find(j=>j.roleId==='voleur');
   S.agentdPorteurId=voleurJ?voleurJ.id:null;
+  S.gameStarted=true;
   document.getElementById('screen-setup').style.display='none';
   document.getElementById('screen-game').style.display='block';
   renderPlayers(); renderContent();
+  // Traiter les transferts reçus pendant que cette partie n'était pas encore lancée
+  if(S.duoQueuedImports.length){
+    const queue=S.duoQueuedImports; S.duoQueuedImports=[];
+    queue.forEach(t=>duoOnIncoming(t));
+  }
 }
 
 // ============================================================
@@ -1278,19 +1288,23 @@ function confirmCapitaine(){
 // PARTIE LIÉE — DEUX VILLAGES
 // ============================================================
 function renderDuoBar(){
-  const bar=document.getElementById('duoBar');
-  if(!bar) return;
+  const bars=document.querySelectorAll('.duoBarSlot');
+  if(!bars.length) return;
+  let html;
   if(!S.duoLinked){
-    bar.innerHTML=`<button onclick="openDuoModal()" style="width:100%;padding:7px;border-radius:6px;border:1px dashed var(--gris2);background:transparent;color:var(--gris2);font-size:.7rem;cursor:pointer;-webkit-appearance:none;">🔗 Lier à un autre village</button>`;
+    html=`<button onclick="openDuoModal()" style="width:100%;padding:7px;border-radius:6px;border:1px dashed var(--gris2);background:transparent;color:var(--gris2);font-size:.7rem;cursor:pointer;-webkit-appearance:none;">🔗 Lier à un autre village</button>`;
   } else {
     const otherLabel=S.duoVillage==='A'?'B':'A';
     const color=S.duoOtherConnected?'var(--vert2)':'var(--or)';
     const txt=S.duoOtherConnected?`Village ${otherLabel} connecté`:`En attente du Village ${otherLabel}…`;
-    bar.innerHTML=`<div onclick="openDuoModal()" style="cursor:pointer;font-size:.66rem;color:${color};display:flex;align-items:center;gap:6px;">
+    const queueNote=(!S.gameStarted&&S.duoQueuedImports.length)
+      ?`<div style="margin-top:6px;font-size:.64rem;color:var(--or2);">⏳ ${S.duoQueuedImports.length} joueur${S.duoQueuedImports.length>1?'s':''} en attente — accueil dès le lancement de la partie.</div>`:'';
+    html=`<div onclick="openDuoModal()" style="cursor:pointer;font-size:.66rem;color:${color};display:flex;align-items:center;gap:6px;">
       <span style="width:7px;height:7px;border-radius:50%;background:${color};flex-shrink:0;"></span>
       <span>🔗 Village ${S.duoVillage} — ${txt}</span>
-    </div>`;
+    </div>${queueNote}`;
   }
+  bars.forEach(bar=>{ bar.innerHTML=html; });
 }
 
 function openDuoModal(){
@@ -1363,6 +1377,13 @@ function duoBuildRoleOptions(){
 
 // Appelé depuis le script Firebase (module) quand un transfert nous est destiné.
 function duoOnIncoming(transfer){
+  if(!S.gameStarted){
+    // Notre partie n'a pas encore démarré (pas de joueurs à accueillir dedans) :
+    // on met de côté, ce sera traité juste après "Commencer la partie →".
+    S.duoQueuedImports.push(transfer);
+    renderDuoBar();
+    return;
+  }
   S.duoPendingImport=transfer;
   const rd=transfer.roleId?getRDef(transfer.roleId):null;
   document.getElementById('duoImportDesc').textContent=`${transfer.playerName} arrive du Village ${transfer.fromVillage} avec le rôle : ${rd?rd.nom:'Villageois'}.`;
