@@ -3,8 +3,8 @@
 // réelle est assurée par les règles Firestore, pas par ce fichier.
 //
 // Pense à vérifier que Firestore Database est activé sur le projet, et que
-// ses règles autorisent la lecture/écriture des collections "games" et
-// "games/{code}/registrations", par exemple :
+// ses règles autorisent la lecture/écriture des collections "games" (QR
+// d'inscription) et "duo" (parties à deux villages liés), par exemple :
 //
 //     rules_version = '2';
 //     service cloud.firestore {
@@ -15,6 +15,17 @@
 //           match /registrations/{regId} {
 //             allow read: if true;
 //             allow create: if request.resource.data.names is list;
+//           }
+//         }
+//         match /duo/{code} {
+//           allow read: if true;
+//           allow create: if request.auth == null && !exists(/databases/$(database)/documents/duo/$(code));
+//           allow update: if request.resource.data.diff(resource.data).affectedKeys()
+//                            .hasOnly(['villageAReady','villageBReady']);
+//           match /transfers/{transferId} {
+//             allow read: if true;
+//             allow create: if request.resource.data.keys().hasAll(['fromVillage','toVillage','playerName','consumed']);
+//             allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['consumed']);
 //           }
 //         }
 //       }

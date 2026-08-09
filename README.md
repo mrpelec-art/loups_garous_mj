@@ -26,6 +26,19 @@ Le MJ peut à tout moment activer/désactiver n'importe quel rôle manuellement 
 
 L'app peut générer un QR code que les joueurs scannent pour s'inscrire eux-mêmes avant la partie (`inscription.html`), via Firebase Firestore. Cette fonctionnalité nécessite de compléter `firebase-config.js` avec les identifiants d'un projet Firebase — voir les instructions dans ce fichier. Sans configuration, le reste de l'app fonctionne normalement (attribution des noms à la main).
 
+## Partie à deux villages liés (optionnel)
+
+Deux MJ, sur deux appareils, peuvent lier leurs parties respectives pour transférer un joueur d'un village à l'autre en cours de jeu — utile en cas de défection ou de scission du groupe. Nécessite aussi Firebase (même projet que l'inscription).
+
+1. Une fois chacun dans sa partie (écran de jeu), un des deux MJ clique sur « 🔗 Lier à un autre village » dans la colonne de gauche et choisit **Créer la liaison** → il obtient un code à 4 caractères.
+2. L'autre MJ ouvre le même panneau et **rejoint** avec ce code.
+3. Une fois connectés, un bouton ↗ apparaît sur chaque joueur en vie : cliquer dessus l'envoie vers l'autre village. Le MJ qui le reçoit voit une notification et l'accueille dans sa propre partie, avec son rôle. Si ce rôle est déjà attribué à quelqu'un dans le village d'accueil, l'app propose d'en choisir un autre (ou de le mettre Villageois de base).
+
+Limites à connaître :
+- Seul le **rôle** traverse — pas l'état de ses pouvoirs à usage limité (ex. une Sorcière arrivant dans un village où la Sorcière locale a déjà utilisé une potion pourra, dans de rares cas, hériter de cette restriction si le rôle était vacant suite à un décès).
+- Chaque village garde sa propre nuit/jour/vote — la liaison ne synchronise que les transferts, pas le déroulé de la partie.
+- Non testé en conditions réelles avec deux appareils physiques — à valider lors d'une première utilisation.
+
 ## Fichiers
 
 - `index.html` — l'outil MJ (page principale)
