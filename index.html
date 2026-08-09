@@ -1,0 +1,2057 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Loups-Garous">
+<meta name="theme-color" content="#0A0E14">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Loups-Garous de Thiercelieux - MJ</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --noir:#0A0E14;--noir2:#111823;--noir3:#182233;
+  /* --violet* = bleu nuit / clair de lune (accent structurel principal) */
+  --violet:#16294F;--violet2:#2F5DA6;--violet3:#6FA8DC;
+  --or:#C8960C;--or2:#E8B820;
+  --creme:#F0EBE0;--creme2:#C8C0B0;
+  --rouge:#8B1A1A;--rouge2:#C43030;
+  --vert:#1A5C2A;--vert2:#2E8B45;
+  --gris:#2E3A4A;--gris2:#5A6B80;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;background:var(--noir);color:var(--creme);min-height:100vh;overflow-x:hidden;}
+
+/* ===== UTILITAIRES ===== */
+.serif{font-family:Georgia,'Times New Roman',serif;}
+.hidden{display:none!important;}
+.fade{animation:fadeIn .4s ease-out;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ===== SETUP ===== */
+#screen-setup{display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:calc(32px + env(safe-area-inset-top)) 16px 32px;background:radial-gradient(ellipse at 50% 25%,#16294F 0%,var(--noir) 70%);}
+.logo-title{font-family:Georgia,serif;font-size:clamp(1.7rem,5.4vw,3.2rem);font-weight:700;letter-spacing:.08em;color:var(--creme);text-align:center;margin-bottom:6px;line-height:1.15;}
+.logo-sub{font-family:Georgia,serif;font-size:.85rem;letter-spacing:.35em;color:var(--or);text-align:center;text-transform:uppercase;margin-bottom:36px;}
+.setup-card{background:var(--noir2);border:1px solid var(--violet);border-radius:12px;padding:28px;width:100%;max-width:600px;box-shadow:0 0 50px rgba(22,41,79,.5);}
+.setup-tabs{display:flex;border-bottom:1px solid var(--gris);margin-bottom:24px;}
+.stab{flex:1;padding:10px;background:none;border:none;color:var(--gris2);font-size:.78rem;letter-spacing:.1em;font-family:Georgia,serif;cursor:pointer;text-transform:uppercase;border-bottom:2px solid transparent;transition:all .15s;}
+.stab.active{color:var(--or);border-bottom-color:var(--or);}
+.spanel{display:none;}.spanel.active{display:block;}
+.field-label{font-size:.72rem;letter-spacing:.1em;color:var(--creme2);text-transform:uppercase;margin-bottom:8px;display:block;}
+.nb-input{width:100%;background:var(--noir3);border:1px solid var(--gris);border-radius:8px;color:var(--creme);font-family:Georgia,serif;font-size:1.8rem;text-align:center;padding:14px;margin-bottom:20px;outline:none;}
+.inf-count-input{width:64px;background:var(--noir2);border:1px solid var(--gris);border-radius:8px;color:var(--or);font-family:Georgia,serif;font-size:1.2rem;text-align:center;padding:8px 4px;outline:none;}
+.inf-count-input:focus{border-color:var(--or);}
+.nb-input:focus{border-color:var(--violet2);}
+
+/* Grille rôles */
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:20px;max-height:280px;overflow-y:auto;padding-right:4px;}
+.role-grid::-webkit-scrollbar{width:3px;}.role-grid::-webkit-scrollbar-thumb{background:var(--violet);border-radius:2px;}
+.rtog{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:6px;border:1px solid var(--gris);background:var(--noir3);cursor:pointer;transition:all .15s;user-select:none;}
+.rtog:hover{border-color:var(--violet2);}
+.rtog.active{border-color:var(--violet3);background:rgba(47,93,166,.2);}
+.rtog.active.inf{border-color:var(--rouge2);background:rgba(139,26,26,.2);}
+.rtog.active.neu{border-color:var(--vert2);background:rgba(26,92,42,.2);}
+.rdot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.rdot.chr{background:var(--violet3);}.rdot.inf{background:var(--rouge2);}.rdot.neu{background:var(--vert2);}.rdot.bon{background:var(--or);}
+.rtog span{font-size:.78rem;color:var(--creme2);}
+.rtog.active span{color:var(--creme);}
+
+/* Alternance */
+.alt-section{background:var(--noir3);border:1px solid var(--gris);border-radius:8px;padding:14px;margin-bottom:16px;}
+.alt-title{font-size:.7rem;letter-spacing:.15em;color:var(--or);text-transform:uppercase;margin-bottom:10px;}
+.alt-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:.82rem;color:var(--creme2);}
+.alt-toggle{display:flex;gap:0;border:1px solid var(--gris);border-radius:6px;overflow:hidden;}
+.alt-btn{padding:5px 14px;background:var(--noir);border:none;color:var(--gris2);font-size:.75rem;cursor:pointer;transition:all .15s;}
+.alt-btn.active{background:var(--violet2);color:var(--creme);}
+
+/* Attribution */
+.assign-grid{display:flex;flex-direction:column;gap:5px;max-height:320px;overflow-y:auto;margin-bottom:16px;padding-right:4px;}
+.assign-grid::-webkit-scrollbar{width:3px;}.assign-grid::-webkit-scrollbar-thumb{background:var(--violet);border-radius:2px;}
+.assign-lbl{font-size:.8rem;color:var(--creme2);}
+.assign-nom{background:var(--noir3);border:1px solid var(--gris);border-radius:6px;color:var(--creme);font-size:.8rem;padding:6px 8px;outline:none;width:100%;}
+.assign-nom:focus{border-color:var(--violet2);}
+.assign-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;}
+.assign-sel{background:var(--noir3);border:1px solid var(--gris);border-radius:6px;color:var(--creme);font-size:.78rem;padding:7px 8px;outline:none;width:100%;}
+.assign-sel:focus{border-color:var(--violet2);}
+.assign-sel.inf{border-color:var(--rouge);color:var(--rouge2);}
+.assign-sel.chr{border-color:var(--violet);}
+.assign-sel.neu{border-color:var(--vert2);color:var(--vert2);}
+.assign-sel.bon{border-color:var(--or);color:var(--or);}
+
+/* Capitaine setup */
+.sage-row{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+.sage-sel{background:var(--noir3);border:1px solid var(--or);border-radius:6px;color:var(--or);font-size:.8rem;padding:7px 10px;outline:none;flex:1;min-width:120px;}
+
+.btn-primary{width:100%;padding:16px;background:linear-gradient(135deg,var(--violet),var(--violet2));border:none;border-radius:8px;color:var(--creme);font-family:Georgia,serif;font-size:.95rem;letter-spacing:.12em;cursor:pointer;transition:all .2s;}
+.btn-primary:hover{background:linear-gradient(135deg,var(--violet2),var(--violet3));transform:translateY(-1px);}
+.btn-sec{width:100%;padding:12px;background:transparent;border:1px solid var(--violet);border-radius:8px;color:var(--violet3);font-family:Georgia,serif;font-size:.8rem;letter-spacing:.08em;cursor:pointer;margin-bottom:8px;transition:all .15s;}
+.btn-sec:hover{background:rgba(47,93,166,.15);}
+
+/* ===== GAME LAYOUT ===== */
+#screen-game{display:none;height:100vh;overflow:hidden;}
+.game-layout{display:grid;grid-template-columns:250px 1fr;height:100vh;}
+
+/* Panneau gauche */
+.panel-left{background:var(--noir2);border-right:1px solid var(--gris);display:flex;flex-direction:column;overflow:hidden;}
+.panel-hdr{padding:12px 14px;border-bottom:1px solid var(--gris);background:var(--noir3);display:flex;justify-content:space-between;align-items:center;}
+.panel-hdr h3{font-family:Georgia,serif;font-size:.65rem;letter-spacing:.25em;color:var(--or);text-transform:uppercase;}
+.sage-indicator{font-size:.65rem;color:var(--or);background:rgba(200,150,12,.15);border:1px solid rgba(200,150,12,.3);border-radius:10px;padding:2px 8px;cursor:pointer;}
+.players-list{flex:1;overflow-y:auto;padding:6px;}
+.players-list::-webkit-scrollbar{width:3px;}.players-list::-webkit-scrollbar-thumb{background:var(--violet);border-radius:2px;}
+
+.pcard{display:flex;align-items:center;justify-content:space-between;padding:7px 9px;border-radius:7px;border:1px solid transparent;margin-bottom:3px;transition:all .15s;}
+.pcard:hover:not(.elim){border-color:var(--violet2);background:rgba(47,93,166,.08);}
+.pcard.elim{opacity:.3;}
+.pcard.night-hi{border-color:var(--or)!important;background:rgba(200,150,12,.1)!important;}
+.pcard.couple-hi{border-color:var(--vert2)!important;background:rgba(46,139,69,.08)!important;}
+.pleft{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0;}
+.pname{font-size:.82rem;font-weight:500;color:var(--creme);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pcard.elim .pname{text-decoration:line-through;color:var(--gris2);}
+.prole{font-size:.6rem;color:var(--gris2);font-style:italic;}
+.prole.inf{color:var(--rouge2);}.prole.chr{color:var(--violet3);}.prole.neu{color:var(--vert2);}.prole.bon{color:var(--or);}
+.pright{display:flex;align-items:center;gap:5px;flex-shrink:0;}
+.vbadge{background:var(--rouge);color:var(--creme);font-size:.65rem;font-weight:700;width:18px;height:18px;border-radius:50%;display:none;align-items:center;justify-content:center;}
+.vbadge.vis{display:flex;}
+.elim-btn{width:18px;height:18px;border-radius:50%;border:1px solid var(--gris2);background:transparent;color:var(--gris2);font-size:.6rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.elim-btn:hover{border-color:var(--rouge2);color:var(--rouge2);}
+.pcard.elim .elim-btn{display:none;}
+.revive-btn{width:18px;height:18px;border-radius:50%;border:1px solid var(--gris);background:transparent;color:var(--gris2);font-size:.6rem;cursor:pointer;display:none;align-items:center;justify-content:center;}
+.pcard.elim .revive-btn{display:flex;}
+.revive-btn:hover{border-color:var(--vert2);color:var(--vert2);}
+
+.score-bar{padding:8px 12px;border-top:1px solid var(--gris);display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.sc-item{text-align:center;padding:6px;border-radius:5px;}
+.sc-item.chr{background:rgba(22,41,79,.4);border:1px solid var(--violet);}
+.sc-item.inf{background:rgba(139,26,26,.3);border:1px solid var(--rouge);}
+.sc-num{font-family:Georgia,serif;font-size:1.2rem;font-weight:700;}
+.sc-item.chr .sc-num{color:var(--violet3);}.sc-item.inf .sc-num{color:var(--rouge2);}
+.sc-lbl{font-size:.55rem;letter-spacing:.08em;color:var(--creme2);text-transform:uppercase;}
+
+/* Zone principale */
+.main-area{display:flex;flex-direction:column;overflow:hidden;}
+.phase-nav{display:flex;align-items:center;justify-content:space-between;padding:calc(9px + env(safe-area-inset-top)) 20px 9px;background:var(--noir3);border-bottom:1px solid var(--gris);flex-shrink:0;}
+.phase-ind{display:flex;align-items:center;gap:9px;}
+.pdot{width:9px;height:9px;border-radius:50%;}
+.pdot.nuit{background:var(--violet3);box-shadow:0 0 7px var(--violet3);}
+.pdot.jour{background:var(--or);box-shadow:0 0 7px var(--or);}
+.pdot.fin{background:var(--rouge2);}
+.plbl{font-family:Georgia,serif;font-size:.7rem;letter-spacing:.18em;color:var(--creme2);text-transform:uppercase;}
+.tctr{font-family:Georgia,serif;font-size:.7rem;color:var(--gris2);}
+.nav-btns{display:flex;gap:6px;}
+.btn-nav{padding:7px 16px;border-radius:6px;border:1px solid var(--gris);background:transparent;color:var(--creme2);font-size:.75rem;cursor:pointer;transition:all .15s;}
+.btn-nav:hover{border-color:var(--violet2);color:var(--creme);}
+.btn-nav.prim{background:var(--violet);border-color:var(--violet2);color:var(--creme);}
+.btn-nav.prim:hover{background:var(--violet2);}
+.btn-nav:disabled{opacity:.35;cursor:default;}
+
+.content-area{flex:1;overflow-y:auto;padding:24px 32px;}
+.content-area::-webkit-scrollbar{width:5px;}.content-area::-webkit-scrollbar-thumb{background:var(--violet);border-radius:3px;}
+
+/* Cards de phase */
+.pc{animation:fadeIn .45s ease-out;}
+.eyebrow{font-family:Georgia,serif;font-size:.6rem;letter-spacing:.3em;color:var(--or);text-transform:uppercase;margin-bottom:8px;}
+.ptitle{font-family:Georgia,serif;font-size:clamp(1.4rem,3vw,2rem);font-weight:700;color:var(--creme);margin-bottom:6px;line-height:1.2;}
+.ptitle.rouge{color:var(--rouge2);}.ptitle.or{color:var(--or2);}.ptitle.vert{color:var(--vert2);}
+.pdesc{font-size:.85rem;color:var(--creme2);line-height:1.7;margin-bottom:20px;max-width:580px;}
+
+/* Progression nuit */
+.night-prog{display:flex;gap:4px;margin-bottom:20px;flex-wrap:wrap;}
+.np{height:4px;border-radius:2px;background:var(--gris);flex:1;min-width:16px;transition:background .3s;}
+.np.done{background:var(--violet2);}.np.cur{background:var(--or);}
+
+/* Spotlight rôle */
+.rspot{background:var(--noir2);border:1px solid var(--violet);border-radius:10px;padding:20px 24px;margin-bottom:16px;position:relative;overflow:visible;}
+.rspot::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--violet3),transparent);}
+.rspot.inf{border-color:var(--rouge);}.rspot.inf::before{background:linear-gradient(90deg,transparent,var(--rouge2),transparent);}
+.rspot.neu{border-color:var(--vert);}.rspot.neu::before{background:linear-gradient(90deg,transparent,var(--vert2),transparent);}
+.rspot.or{border-color:var(--or);}.rspot.or::before{background:linear-gradient(90deg,transparent,var(--or),transparent);}
+.rstep{font-size:.6rem;letter-spacing:.25em;color:var(--gris2);text-transform:uppercase;margin-bottom:5px;}
+.rname{font-family:Georgia,serif;font-size:1.4rem;font-weight:700;color:var(--creme);margin-bottom:12px;}
+.rspot.inf .rname{color:var(--rouge2);}.rspot.neu .rname{color:var(--vert2);}.rspot.or .rname{color:var(--or);}
+.rinstr{font-size:.85rem;color:var(--creme2);line-height:1.7;border-left:2px solid var(--violet2);padding-left:12px;margin-bottom:12px;}
+.rspot.inf .rinstr{border-left-color:var(--rouge2);}.rspot.neu .rinstr{border-left-color:var(--vert2);}.rspot.or .rinstr{border-left-color:var(--or);}
+.rnote{font-size:.73rem;color:var(--gris2);font-style:italic;line-height:1.5;margin-bottom:12px;}
+
+/* Info boxes */
+.info-box{border-radius:8px;padding:12px 16px;margin-bottom:12px;}
+.info-box.violet{background:rgba(22,41,79,.35);border:1px solid rgba(47,93,166,.45);}
+.info-box.rouge{background:rgba(139,26,26,.2);border:1px solid rgba(196,48,48,.4);}
+.info-box.or{background:rgba(200,150,12,.1);border:1px solid rgba(200,150,12,.35);}
+.info-box.vert{background:rgba(26,92,42,.2);border:1px solid rgba(46,139,69,.4);}
+.info-box-title{font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;margin-bottom:6px;font-family:Georgia,serif;}
+.info-box.violet .info-box-title{color:var(--violet3);}
+.info-box.rouge .info-box-title{color:var(--rouge2);}
+.info-box.or .info-box-title{color:var(--or);}
+.info-box.vert .info-box-title{color:var(--vert2);}
+.info-box p,.info-box li{font-size:.8rem;color:var(--creme2);line-height:1.6;}
+.info-box ul{list-style:none;}.info-box li{padding-left:12px;position:relative;}.info-box li::before{content:'—';position:absolute;left:0;color:var(--gris2);}
+.info-box strong{color:var(--creme);}
+
+/* Sélecteur joueurs nuit */
+.nsel-label{font-size:.65rem;letter-spacing:.15em;color:var(--or);text-transform:uppercase;margin-bottom:8px;}
+.nsel-grid{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
+.nsel-btn{padding:6px 12px;border-radius:16px;border:1px solid var(--gris);background:var(--noir3);color:var(--creme2);font-size:.76rem;cursor:pointer;transition:all .15s;user-select:none;}
+.nsel-btn:hover{border-color:var(--violet2);color:var(--creme);}
+.nsel-btn.sel{border-color:var(--or);background:rgba(200,150,12,.15);color:var(--or2);font-weight:600;}
+.nsel-btn.sel.inf{border-color:var(--rouge2);background:rgba(196,48,48,.15);color:var(--rouge2);}
+.nsel-btn.sel.vert{border-color:var(--vert2);background:rgba(46,139,69,.15);color:var(--vert2);}
+.nsel-btn:disabled{opacity:.35;cursor:not-allowed;}
+.nsel-summary{font-size:.75rem;color:var(--creme2);min-height:1.1em;}
+.nsel-summary strong{color:var(--or);}
+
+/* Sorcière pouvoirs */
+.ministre-btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+.minist-btn{padding:8px 16px;border-radius:6px;border:1px solid var(--violet);background:transparent;color:var(--violet3);font-size:.78rem;cursor:pointer;transition:all .15s;}
+.minist-btn:hover{background:rgba(47,93,166,.2);}
+.minist-btn.used{border-color:var(--gris);color:var(--gris2);cursor:default;text-decoration:line-through;}
+.minist-btn.used:hover{background:transparent;}
+
+/* Rôle reveal (Voyante) */
+.role-reveal{display:inline-block;margin-top:8px;padding:6px 14px;border-radius:6px;border:1px solid var(--violet3);background:rgba(47,93,166,.2);font-size:.82rem;font-weight:600;color:var(--violet3);}
+.role-reveal.inf{border-color:var(--rouge2);background:rgba(196,48,48,.2);color:var(--rouge2);}
+
+/* Fin de nuit */
+.end-night-box{background:var(--noir2);border:1px solid var(--rouge);border-radius:10px;padding:20px 24px;margin-bottom:16px;position:relative;overflow:visible;}
+.end-night-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--rouge2),transparent);}
+.end-title{font-family:Georgia,serif;font-size:.95rem;color:var(--rouge2);margin-bottom:5px;letter-spacing:.06em;}
+.end-desc{font-size:.78rem;color:var(--gris2);margin-bottom:14px;line-height:1.5;}
+.end-players{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;}
+.end-pbtn{padding:7px 14px;border-radius:16px;border:1px solid var(--gris);background:var(--noir3);color:var(--creme2);font-size:.78rem;cursor:pointer;transition:all .15s;}
+.end-pbtn:hover{border-color:var(--rouge2);}
+.end-pbtn.sel{border-color:var(--rouge2);background:rgba(139,26,26,.25);color:var(--rouge2);font-weight:600;}
+.end-actions{display:flex;gap:8px;flex-wrap:wrap;}
+.btn-confirm{padding:9px 20px;border-radius:6px;border:1px solid var(--rouge);background:transparent;color:var(--rouge2);font-size:.78rem;cursor:pointer;transition:all .15s;}
+.btn-confirm:hover{background:var(--rouge);color:var(--creme);}
+.btn-skip{padding:9px 20px;border-radius:6px;border:1px solid var(--gris);background:transparent;color:var(--gris2);font-size:.78rem;cursor:pointer;transition:all .15s;}
+.btn-skip:hover{border-color:var(--creme2);color:var(--creme2);}
+
+/* Night log */
+.night-log{background:rgba(22,41,79,.15);border:1px solid rgba(47,93,166,.3);border-radius:7px;padding:12px 16px;margin-top:12px;}
+.nl-title{font-size:.6rem;letter-spacing:.18em;color:var(--violet3);text-transform:uppercase;margin-bottom:7px;}
+.nl-item{font-size:.75rem;color:var(--creme2);padding:2px 0;display:flex;gap:8px;}
+.nl-item .nl-role{color:var(--violet3);font-weight:600;min-width:130px;}
+.nl-item.inf .nl-role{color:var(--rouge2);}
+
+/* Phase jour */
+.jour-rappels{background:rgba(200,150,12,.08);border:1px solid rgba(200,150,12,.3);border-radius:8px;padding:16px 20px;margin-bottom:16px;}
+.jr-title{font-family:Georgia,serif;font-size:.7rem;letter-spacing:.18em;color:var(--or);text-transform:uppercase;margin-bottom:8px;}
+.jr-item{font-size:.8rem;color:var(--creme2);padding:3px 0 3px 12px;position:relative;line-height:1.5;}
+.jr-item::before{content:'—';position:absolute;left:0;color:var(--or);}
+.jr-item strong{color:var(--creme);}
+.jr-item.warn{color:var(--or2);}
+
+/* Vote */
+.vote-section{background:var(--noir2);border:1px solid var(--rouge);border-radius:10px;padding:20px 24px;margin-bottom:16px;position:relative;overflow:visible;}
+.vote-section::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--rouge2),transparent);}
+.vote-title{font-family:Georgia,serif;font-size:.9rem;letter-spacing:.06em;color:var(--rouge2);margin-bottom:5px;}
+.vote-desc{font-size:.76rem;color:var(--gris2);margin-bottom:12px;line-height:1.5;}
+.vote-leader{font-size:.78rem;color:var(--creme2);margin-bottom:10px;min-height:1.1em;}
+.vote-leader strong{color:var(--rouge2);}
+.vote-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-bottom:14px;}
+.vplayer{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;border-radius:7px;border:1px solid var(--gris);background:var(--noir3);transition:all .15s;user-select:none;}
+.vote-controls{display:flex;align-items:center;gap:6px;}
+.vbtn-pm{width:26px;height:26px;border-radius:50%;border:1px solid var(--gris);background:transparent;color:var(--creme2);font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0;line-height:1;}
+.vbtn-pm.plus:hover{border-color:var(--rouge2);color:var(--rouge2);}
+.vbtn-pm.minus:hover{border-color:var(--creme2);color:var(--creme);}
+.vbtn-pm:disabled{opacity:.25;cursor:default;}
+.vplayer:hover{border-color:var(--rouge2);background:rgba(139,26,26,.1);}
+.vpname{font-size:.8rem;color:var(--creme);}
+.vcount{font-family:Georgia,serif;font-size:1rem;font-weight:700;color:var(--rouge2);min-width:16px;text-align:center;}
+.vote-actions{display:flex;gap:8px;flex-wrap:wrap;}
+.vbtn{padding:7px 14px;border-radius:6px;border:1px solid;background:transparent;font-size:.76rem;cursor:pointer;transition:all .15s;}
+.vbtn.reset{border-color:var(--gris);color:var(--gris2);}.vbtn.reset:hover{border-color:var(--creme2);color:var(--creme2);}
+.vbtn.elim{border-color:var(--rouge);color:var(--rouge2);}.vbtn.elim:hover{background:var(--rouge);color:var(--creme);}
+
+/* Victoire */
+.victory{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;height:100%;padding:40px;}
+.v-icon{font-size:3rem;margin-bottom:16px;}
+.v-title{font-family:Georgia,serif;font-size:clamp(1.6rem,4vw,2.6rem);font-weight:700;margin-bottom:12px;}
+.v-desc{font-size:.88rem;color:var(--creme2);max-width:420px;line-height:1.7;margin-bottom:24px;}
+.btn-restart{padding:12px 28px;border-radius:8px;background:var(--violet);border:1px solid var(--violet2);color:var(--creme);font-family:Georgia,serif;font-size:.88rem;letter-spacing:.1em;cursor:pointer;}
+
+/* Overlay */
+.night-overlay{position:fixed;inset:0;background:#000;z-index:100;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .4s;}
+.night-overlay.active{opacity:1;}
+.night-text{font-family:Georgia,serif;font-size:1.3rem;letter-spacing:.35em;color:var(--violet3);text-transform:uppercase;}
+
+/* Modales */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:flex;align-items:center;justify-content:center;}
+.reveal-overlay{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;cursor:pointer;}
+.reveal-overlay.inf{background:rgba(60,0,0,.97);}
+.reveal-overlay.chr{background:rgba(8,14,28,.97);}
+.reveal-overlay.jou{background:rgba(40,28,0,.97);}
+.reveal-nom{font-size:.8rem;letter-spacing:.25em;text-transform:uppercase;margin-bottom:16px;opacity:.7;}
+.reveal-role{font-family:Georgia,serif;font-size:clamp(2.5rem,10vw,4rem);font-weight:700;text-align:center;margin-bottom:32px;}
+.reveal-close{font-size:.8rem;letter-spacing:.15em;text-transform:uppercase;opacity:.5;border:1px solid currentColor;padding:8px 20px;border-radius:20px;}
+.modal{background:var(--noir2);border:1px solid var(--or);border-radius:12px;padding:28px;width:90%;max-width:360px;}
+.modal h3{font-family:Georgia,serif;color:var(--or);font-size:1rem;margin-bottom:16px;letter-spacing:.08em;}
+.modal-sel{width:100%;background:var(--noir3);border:1px solid var(--or);border-radius:6px;color:var(--or);font-size:.85rem;padding:10px;margin-bottom:16px;outline:none;}
+.modal-actions{display:flex;gap:8px;}
+.modal-btn{flex:1;padding:10px;border-radius:6px;border:1px solid;background:transparent;font-size:.8rem;cursor:pointer;}
+.modal-btn.ok{border-color:var(--or);color:var(--or);}.modal-btn.ok:hover{background:rgba(200,150,12,.15);}
+.modal-btn.cancel{border-color:var(--gris);color:var(--gris2);}
+.modal-check-list{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto;margin-bottom:16px;}
+.modal-check-row{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:6px;border:1px solid var(--gris);background:var(--noir3);font-size:.82rem;color:var(--creme2);cursor:pointer;}
+.modal-check-row input{accent-color:var(--or);}
+
+@media(max-width:680px){.game-layout{grid-template-columns:1fr}.panel-left{display:none}}
+</style>
+</head>
+<body>
+
+<div id="voyanteRevealBtn" onclick="revealVoyante()" style="display:none;margin-top:14px;padding:20px 16px;border-radius:10px;text-align:center;cursor:pointer;width:100%;">
+  <div style="font-size:.62rem;letter-spacing:.2em;color:var(--gris2);text-transform:uppercase;margin-bottom:8px;">Appuyer pour afficher en plein écran</div>
+  <div class="hrb-name" style="font-family:Georgia,serif;font-size:1.6rem;font-weight:700;margin-bottom:10px;"></div>
+  <div style="font-size:.7rem;letter-spacing:.12em;color:var(--gris2);text-transform:uppercase;">▶ Plein écran</div>
+</div>
+<div class="night-overlay" id="nightOverlay"><div class="night-text" id="nightTxt">La nuit tombe…</div></div>
+
+<!-- SETUP -->
+<div id="screen-setup">
+  <div class="logo-title">LOUPS-GAROUS<br>DE THIERCELIEUX</div>
+  <div class="logo-sub">Outil du Maître du Jeu</div>
+  <div class="setup-card">
+    <div class="setup-tabs">
+      <button class="stab active" onclick="switchTab(0)">① Joueurs & Rôles</button>
+      <button class="stab" onclick="switchTab(1)">② Attribution</button>
+      <button class="stab" onclick="switchTab(2)">③ Options</button>
+    </div>
+
+    <!-- Panneau 1 : joueurs & rôles -->
+    <div class="spanel active" id="sp0">
+      <label class="field-label">Nombre de joueurs</label>
+      <input type="number" class="nb-input" id="nbJ" min="7" max="25" value="10" oninput="onNbChange()">
+      <div style="background:var(--noir3);border:1px solid var(--gris);border-radius:8px;padding:12px 16px;margin-bottom:16px;">
+        <div class="field-label" style="margin-bottom:10px">Inscription en ligne</div>
+        <div id="inscriptionInit">
+          <div style="font-size:.72rem;color:var(--gris2);margin-bottom:10px;line-height:1.5;">Générez un QR code que les joueurs scannent pour s'inscrire eux-mêmes avant la partie.</div>
+          <button class="btn-sec" style="margin-bottom:0;" onclick="creerInscription()" id="creerInscriptionBtn">📋 Créer un lien d'inscription</button>
+        </div>
+        <div id="inscriptionActive" class="hidden">
+          <div style="display:flex;gap:14px;align-items:center;margin-bottom:12px;">
+            <div id="qrHolder" style="background:#fff;border-radius:8px;padding:6px;flex-shrink:0;line-height:0;"></div>
+            <div style="min-width:0;">
+              <div style="font-size:.65rem;color:var(--gris2);text-transform:uppercase;letter-spacing:.1em;">Code de la partie</div>
+              <div style="font-family:Georgia,serif;font-size:1.6rem;color:var(--or2);font-weight:700;letter-spacing:.12em;" id="codeText">—</div>
+              <div style="font-size:.72rem;color:var(--creme2);margin-top:4px;" id="regCountText">0 inscrit·e</div>
+            </div>
+          </div>
+          <button class="btn-sec" style="margin-bottom:0;" onclick="importerInscrits()" id="importBtn" disabled>Importer les inscrits</button>
+        </div>
+      </div>
+      <div style="background:var(--noir3);border:1px solid var(--gris);border-radius:8px;padding:12px 16px;margin-bottom:16px;">
+        <div class="field-label" style="margin-bottom:10px">Attribution des rôles</div>
+        <div style="display:flex;gap:8px;">
+          <button class="alt-btn active" id="nightModeAttribBtn" onclick="setNightMode('attribution')">Avant la partie</button>
+          <button class="alt-btn" id="nightModeDecouverteBtn" onclick="setNightMode('decouverte')">Pendant la Nuit 1</button>
+        </div>
+        <div style="font-size:.7rem;color:var(--gris2);margin-top:8px;line-height:1.5;" id="nightModeDesc">Vous attribuez chaque rôle à un joueur dans l'onglet Attribution, avant de démarrer la partie.</div>
+      </div>
+      <div style="background:var(--noir3);border:1px solid var(--gris);border-radius:8px;padding:12px 16px;margin-bottom:16px;">
+        <div class="field-label" style="margin-bottom:10px">Voyante : que lui montrer ?</div>
+        <div style="display:flex;gap:8px;">
+          <button class="alt-btn active" id="hackModeRoleBtn" onclick="setHackMode('role')">Rôle complet</button>
+          <button class="alt-btn" id="hackModeCatBtn" onclick="setHackMode('categorie')">Camp seulement</button>
+        </div>
+        <div style="font-size:.7rem;color:var(--gris2);margin-top:8px;line-height:1.5;" id="hackModeDesc">Affiche le rôle exact (ex. « Sorcière »).</div>
+      </div>
+      <div id="ratioBox" style="background:var(--noir3);border:1px solid var(--gris);border-radius:8px;padding:12px 16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-size:.75rem;color:var(--creme2);">Ratio recommandé</div>
+        <div id="ratioText" style="font-family:Georgia,serif;font-size:.9rem;color:var(--or);font-weight:600;">—</div>
+      </div>
+      <div style="background:var(--noir3);border:1px solid var(--gris);border-radius:8px;padding:12px 16px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-size:.75rem;color:var(--creme2);">Nombre de Loups-Garous dans cette partie</div>
+          <div style="font-size:.65rem;color:var(--gris2);margin-top:2px;">Vide = ratio idéal ci-dessus</div>
+        </div>
+        <input type="number" class="inf-count-input" id="nbInfInput" min="1" oninput="onNbInfChange()">
+      </div>
+      <label class="field-label">Rôles présents dans cette partie</label>
+      <div class="role-grid" id="roleGrid"></div>
+      <button class="btn-sec" onclick="switchTab(1)">Suivant : nommer & attribuer les rôles →</button>
+    </div>
+
+    <!-- Panneau 2 : attribution -->
+    <div class="spanel" id="sp1">
+      <div id="assignModeNote" style="display:none;background:rgba(22,41,79,.3);border:1px solid rgba(47,93,166,.45);border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:.8rem;color:var(--creme2);line-height:1.5;">Mode « Pendant la Nuit 1 » actif : l'attribution des rôles se fera en direct au fil de la première nuit. Vous pouvez tout de même saisir les noms des joueurs ci-dessous, ou démarrer directement.</div>
+      <label class="field-label">Nom du joueur &amp; rôle attribué</label>
+      <div class="assign-grid" id="assignGrid"></div>
+      <label class="field-label">Capitaine (titre honorifique)</label>
+      <div class="sage-row">
+        <select class="sage-sel" id="sageSetupSel"><option value="">— Personne (élu en jeu) —</option></select>
+      </div>
+      <button class="btn-primary" onclick="startGame()">Commencer la partie →</button>
+    </div>
+
+    <!-- Panneau 3 : options -->
+    <div class="spanel" id="sp2">
+      <div class="alt-section" id="altSection">
+        <div class="alt-title">Alternance des rôles</div>
+        <div id="altRows"></div>
+      </div>
+      <button class="btn-primary" onclick="startGame()">Commencer la partie →</button>
+    </div>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="screen-game">
+  <div class="game-layout">
+    <!-- Colonne gauche -->
+    <div class="panel-left">
+      <div class="panel-hdr">
+        <h3>Joueurs</h3>
+        <div class="sage-indicator" onclick="openCapitaineModal()" id="sageIndicator">⭐ Capitaine : —</div>
+      </div>
+      <div class="players-list" id="playersList"></div>
+      <div class="score-bar">
+        <div class="sc-item chr"><div class="sc-num" id="scAlive">—</div><div class="sc-lbl">En jeu</div></div>
+        <div class="sc-item inf"><div class="sc-num" id="scElim">0</div><div class="sc-lbl">Éliminés</div></div>
+      </div>
+    </div>
+    <!-- Zone principale -->
+    <div class="main-area">
+      <div class="phase-nav">
+        <div class="phase-ind"><div class="pdot" id="pdot"></div><div class="plbl" id="plbl">—</div></div>
+        <div class="tctr" id="tctr"></div>
+        <div class="nav-btns">
+          <button class="btn-nav" id="btnPrev" onclick="prevStep()">← Retour</button>
+          <button class="btn-nav prim" id="btnNext" onclick="nextStep()">Suivant →</button>
+        </div>
+      </div>
+      <div class="content-area" id="contentArea"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Overlay révélation Voyante -->
+<div class="reveal-overlay hidden" id="revealOverlay" onclick="hideRevealOverlay()">
+  <div class="reveal-nom" id="revealNom"></div>
+  <div class="reveal-role" id="revealRole"></div>
+  <div class="reveal-close">Appuyer pour fermer</div>
+</div>
+
+<!-- Modal Capitaine -->
+<div class="modal-bg hidden" id="sageModal">
+  <div class="modal">
+    <h3 id="sageModalTitle">⭐ Changer le Capitaine</h3>
+    <select class="modal-sel" id="sageSel"></select>
+    <div class="modal-actions">
+      <button class="modal-btn cancel" id="sageModalCancel" onclick="closeCapitaineModal()">Annuler</button>
+      <button class="modal-btn ok" onclick="confirmCapitaine()">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Chasseur -->
+<div class="modal-bg hidden" id="chasseurModal">
+  <div class="modal">
+    <h3>🏹 Le Chasseur tire !</h3>
+    <p style="font-size:.8rem;color:var(--creme2);margin-bottom:14px;line-height:1.5;" id="chasseurModalDesc"></p>
+    <select class="modal-sel" id="chasseurSel"></select>
+    <div class="modal-actions">
+      <button class="modal-btn ok" style="flex:1" onclick="confirmChasseur()">Confirmer le tir</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Bouc Émissaire -->
+<div class="modal-bg hidden" id="boucModal">
+  <div class="modal">
+    <h3>🐐 Bouc Émissaire</h3>
+    <p style="font-size:.8rem;color:var(--creme2);margin-bottom:14px;line-height:1.5;">Le Bouc Émissaire choisit qui n'aura pas le droit de voter lors du prochain vote (0 ou plusieurs joueurs).</p>
+    <div class="modal-check-list" id="boucCheckList"></div>
+    <div class="modal-actions">
+      <button class="modal-btn ok" style="flex:1" onclick="confirmBouc()">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DONNÉES — RÔLES DE THIERCELIEUX
+// ============================================================
+// Codes de camp internes (invisibles pour les joueurs) :
+//  'chr' = Village   'inf' = Loups-Garous   'neu' = Solitaire   'bon' = Voleur (avant transformation)
+const RDEFS = [
+  {id:'ancien',   nom:'Ancien',            camp:'chr',ordre:0, nuit1:false,recur:false,maxSel:0,altKey:null,
+   instr:'L\'Ancien ne se réveille pas la nuit. Il doit être désigné <strong>deux fois lors de deux nuits différentes</strong> par les Loups-Garous pour mourir : il survit à la première attaque grâce à sa robustesse légendaire. Lui seul sait qu\'il a ce rôle.',
+   note:'Aucun réveil nocturne. Rappel : si le village l\'élimine par un vote (et non les loups), tous les villageois perdent leurs pouvoirs — à gérer manuellement.'},
+  {id:'voleur',  nom:'Voleur',             camp:'bon',ordre:1, nuit1:true, recur:false,maxSel:0,altKey:null,
+   instr:'Montrez au Voleur deux cartes non distribuées. Il choisit silencieusement l\'une d\'elles comme nouveau rôle jusqu\'à la fin de la partie (il peut aussi garder Villageois).',
+   note:'Nécessite 2 cartes supplémentaires dans le talon.'},
+  {id:'cupidon',  nom:'Cupidon',           camp:'chr',ordre:2, nuit1:true, recur:false,maxSel:2,altKey:null,
+   instr:'Cupidon désigne deux joueurs qui tombent amoureux pour toute la partie. Si l\'un meurt, l\'autre meurt de chagrin immédiatement.',
+   note:'Si les deux amoureux sont de camps opposés, leurs conditions de victoire sont croisées.'},
+  {id:'enfantsauvage',nom:'Enfant Sauvage',camp:'chr',ordre:3, nuit1:true, recur:false,maxSel:1,altKey:null,
+   instr:'L\'Enfant Sauvage désigne en secret un joueur « modèle ». Si ce modèle meurt à un moment quelconque de la partie, l\'Enfant Sauvage se transforme aussitôt en Loup-Garou.',
+   note:'Surveillez la mort du modèle tout au long de la partie — la transformation est automatique dans l\'outil.'},
+  {id:'voyante',nom:'Voyante',             camp:'chr',ordre:4, nuit1:false,recur:true, maxSel:1,altKey:null,
+   instr:'La Voyante désigne un joueur dont elle veut connaître l\'identité exacte. Montrez-lui sa carte discrètement.',
+   note:'Soulevez toujours plusieurs cartes pour brouiller les pistes.'},
+  {id:'ourse',nom:'Montreuse d\'Ours',     camp:'chr',ordre:5, nuit1:false,recur:true, maxSel:0,altKey:null,
+   instr:'Vérifiez si l\'un des deux voisins directs de la Montreuse d\'Ours est un Loup-Garou. Si oui, l\'ours grogne : faites-lui un signe discret (ou mimez un grognement le lendemain matin). Elle sait qu\'un voisin est suspect, mais ignore lequel.',
+   note:'Signe très discret — personne d\'autre ne doit le remarquer.'},
+  {id:'salvateur', nom:'Salvateur',        camp:'chr',ordre:6, nuit1:false,recur:true, maxSel:1,altKey:null,
+   instr:'Le Salvateur désigne une personne à protéger cette nuit. Ce joueur ne peut pas être dévoré par les Loups-Garous. Il ne peut pas protéger la même personne deux nuits de suite.',
+   note:'Notez qui il protège ce tour-ci.'},
+  {id:'loups',nom:'Loups-Garous',         camp:'inf',ordre:7, nuit1:false, recur:true, maxSel:1,altKey:null,
+   instr:'Les Loups-Garous se réveillent, se reconnaissent et désignent silencieusement leur victime de la nuit.',
+   note:'Vérifiez ensuite si le Salvateur ou la Sorcière protège la cible.'},
+  {id:'loupblanc',nom:'Loup Blanc',        camp:'inf',ordre:8, nuit1:false,recur:true, maxSel:1,altKey:'loupblanc',
+   instr:'Le Loup Blanc se réveille avec les autres Loups-Garous et les reconnaît, mais ne mange pas avec eux. Une nuit sur deux, il peut en plus dévorer l\'un de ses complices, en secret.',
+   note:'Il gagne avec les Loups tant qu\'il est en vie — mais rêve d\'être le dernier survivant.'},
+  {id:'sorciere',nom:'Sorcière',           camp:'chr',ordre:9, nuit1:false,recur:true, maxSel:0,altKey:null,
+   instr:'Montrez silencieusement à la Sorcière la victime désignée par les Loups-Garous. Elle peut utiliser ses deux potions (voir ci-dessous).',
+   note:'Deux pouvoirs à usage unique chacun, indépendants, pour toute la partie.'},
+  {id:'corbeau',  nom:'Corbeau',           camp:'chr',ordre:10,nuit1:false,recur:true, maxSel:1,altKey:null,
+   instr:'Le Corbeau désigne un joueur qui recevra automatiquement <strong>deux voix</strong> lors du vote du lendemain. Contrairement à d\'autres pouvoirs, sa marque est annoncée publiquement au village.',
+   note:'Annoncez le joueur marqué en début de Phase de Jour.'},
+  {id:'flute',nom:'Joueur de Flûte',       camp:'neu',ordre:11,nuit1:false,recur:true, maxSel:2,altKey:null,
+   instr:'Le Joueur de Flûte désigne deux joueurs qui tombent sous son charme (définitivement, cumulatif nuit après nuit). Il gagne seul dès que <strong>tous les survivants</strong> sont charmés — loups y compris.',
+   note:'Il ne peut pas se charmer lui-même. Un joueur déjà charmé ne peut pas être choisi une deuxième fois.'},
+  {id:'freres',nom:'Frères / Sœurs',       camp:'chr',ordre:12,nuit1:true, recur:false,maxSel:0,altKey:null,
+   instr:'Les trois Frères et Sœurs se réveillent ensemble, se reconnaissent silencieusement, puis se rendorment.',
+   note:'Simples villageois sans pouvoir : ils ne partagent que cette certitude entre eux, une seule fois, la première nuit.'},
+  {id:'idiot',    nom:'Idiot du Village',  camp:'chr',ordre:13,nuit1:false,recur:false,maxSel:0,altKey:null,
+   instr:'L\'Idiot du Village ne se réveille jamais et n\'a aucun pouvoir nocturne. S\'il est éliminé par un vote de jour, son rôle est révélé : il est épargné mais perd définitivement le droit de vote.',
+   note:'Rôle silencieux la nuit. Sa particularité se déclenche uniquement lors d\'un vote de jour.'},
+  {id:'boucemissaire',nom:'Bouc Émissaire',camp:'chr',ordre:14,nuit1:false,recur:false,maxSel:0,altKey:null,
+   instr:'Le Bouc Émissaire ne se réveille jamais. En cas d\'égalité lors d\'un vote de jour, c\'est lui qui est automatiquement éliminé à la place d\'un nouveau tour de vote — puis il choisit qui sera privé du droit de vote au tour suivant.',
+   note:'Rôle silencieux la nuit. Son pouvoir se déclenche uniquement en cas d\'égalité au vote.'},
+  {id:'chasseur', nom:'Chasseur',          camp:'chr',ordre:15,nuit1:false,recur:false,maxSel:0,altKey:null,
+   instr:'Le Chasseur ne se réveille jamais. Quelle que soit la façon dont il meurt (loups, vote, potion…), il abat immédiatement un autre joueur de son choix avant de s\'effondrer.',
+   note:'Rôle silencieux la nuit. L\'outil vous demandera automatiquement sa cible au moment de sa mort.'},
+  {id:'petitefille',nom:'Petite Fille',    camp:'chr',ordre:16,nuit1:false,recur:true, maxSel:0,altKey:null,
+   instr:'La Petite Fille peut entrouvrir les yeux pour espionner les Loups-Garous pendant leur réveil. Si un Loup-Garou la repère, il peut la dévorer immédiatement.',
+   note:'Elle n\'ouvre pas grand les yeux. Restez attentif à tout mouvement suspect.'},
+];
+const RDIURNES = [
+  {id:'ange',    nom:'Ange',      camp:'neu',ordre:20,
+   instr:'L\'Ange ne se réveille jamais et n\'a aucun pouvoir nocturne. S\'il est éliminé en tout premier lors d\'un vote de jour, il rejoint le paradis et gagne aussitôt seul la partie.',
+   note:'Rôle silencieux : rien à faire la nuit, ni à annoncer de jour.'},
+];
+const ALL_ROLES = [...RDEFS, ...RDIURNES];
+function getRDef(id){return ALL_ROLES.find(r=>r.id===id)||null;}
+function jNom(j){return j.nom+(S.coupleIds.includes(j.id)&&!j.elimine?' 💕':'');}
+function campClass(camp){return camp==='inf'?'inf':camp==='neu'?'neu':camp==='bon'?'bon':'chr';}
+
+// ============================================================
+// STATE
+// ============================================================
+let S = {
+  nbJ:10,
+  nbInfCustom:null, // nombre de Loups-Garous choisi par le MJ, sinon ratio idéal
+  nightMode:'attribution', // 'attribution' (avant la partie) | 'decouverte' (pendant la Nuit 1)
+  inscriptionCode:null, // code de partie Firestore, une fois le lien d'inscription créé
+  noms:{},  // joueurId -> nom saisi
+  hackMode:'role', // 'role' | 'categorie'
+  hackReveal:null, // {nom, affichage, couleurCamp}
+  rolesActifs: new Set(['ancien','voyante','sorciere','salvateur','chasseur','loups','cupidon','ange','corbeau','idiot','ourse','voleur','loupblanc','petitefille','boucemissaire','flute','enfantsauvage','freres']),
+  joueurs: [],          // {id,nom,elimine,votes,roleId}
+  assignments: {},      // joueurId -> roleId
+  sageId: null,         // joueurId du Capitaine
+  agentDoubleRole: null,// roleId choisi par le Voleur
+  agentdPorteurId: null,// joueurId identifié comme Voleur (indépendant de son roleId, qui change ensuite)
+  nonDistribuees: new Set(),// roleId des cartes confirmées non distribuées à un joueur (Nuit 1 Découverte)
+  nameEditorOpen: false,// panneau de renommage des joueurs ouvert (Nuit 1 Découverte)
+  coupleIds: [],        // [id1,id2]
+  salvateurCibleId: null,
+  corbeauCibleId: null,
+  enfantModeleId: null, // cible désignée par l'Enfant Sauvage
+  charmedIds: [],        // joueurs charmés par le Joueur de Flûte (cumulatif, persiste toute la partie)
+  idiotSpared: false,
+  idiotId: null,
+  boucExcludedIds: [],       // joueurs privés de vote CE jour
+  boucExcludedIdsPending: [],// joueurs privés de vote le jour SUIVANT (promu au prochain passage de nuit)
+  tour: 1,
+  phase: 'nuit',        // 'nuit'|'bilan'|'jour'|'victoire'
+  stepNuit: 0,
+  nightSels: {},        // stepIndex -> [ids]
+  nightElimId: null,
+  _noElim: false,
+  sorciereSauv: false,     // potion de vie utilisée CETTE nuit
+  sorciereMort: false,     // potion de mort utilisée CETTE nuit
+  sorciereMortCibleId: null,
+  sorciereSauvDone: false, // potion de vie utilisée pour la partie entière
+  sorciereMortDone: false, // potion de mort utilisée pour la partie entière
+  angeFirst: false,
+  ancienDesigne: false, // true après la 1re désignation nocturne de l'Ancien
+  victoryType: null,    // 'village'|'loups'|'couple'|'ange'|'flute'
+  salvateurPrevCibleId: null,  // dernière cible du Salvateur (exclue le tour suivant)
+  corbeauPrevCibleId: null, // dernière cible du Corbeau (exclue le tour suivant)
+  // Alternance : altMap[key] = 'pair'|'impair'  (quelle nuit le rôle est actif)
+  altMap: {loupblanc:'impair'},
+};
+
+// ============================================================
+// SETUP UI
+// ============================================================
+function switchTab(n){
+  document.querySelectorAll('.stab').forEach((t,i)=>t.classList.toggle('active',i===n));
+  document.querySelectorAll('.spanel').forEach((p,i)=>p.classList.toggle('active',i===n));
+  if(n===1) buildAssignGrid();
+  if(n===2) buildAltSection();
+}
+
+function buildRoleGrid(){
+  const g=document.getElementById('roleGrid'); g.innerHTML='';
+  RDEFS.forEach(r=>{
+    const cc=r.camp==='inf'?'inf':r.camp==='bon'?'bon':'';
+    const dc=r.camp==='chr'?'chr':r.camp==='inf'?'inf':r.camp==='bon'?'bon':'neu';
+    const d=document.createElement('div');
+    d.className='rtog'+(S.rolesActifs.has(r.id)?' active '+cc:'');
+    d.dataset.id=r.id;
+    d.dataset.camp=r.camp;
+    d.innerHTML=`<div class="rdot ${dc}"></div><span>${r.nom}</span>`;
+    d.addEventListener('click',()=>{
+      S.rolesActifs.has(r.id)?S.rolesActifs.delete(r.id):S.rolesActifs.add(r.id);
+      d.className='rtog'+(S.rolesActifs.has(r.id)?' active '+cc:'');
+      buildAltSection();
+    });
+    g.appendChild(d);
+  });
+  RDIURNES.forEach(r=>{
+    const d=document.createElement('div');
+    d.className='rtog'+(S.rolesActifs.has(r.id)?' active neu':'');
+    d.dataset.id=r.id;
+    d.dataset.camp='neu';
+    d.innerHTML=`<div class="rdot neu"></div><span>${r.nom} <em style="font-size:.68em;color:var(--gris2)">(sans réveil)</em></span>`;
+    d.addEventListener('click',()=>{
+      S.rolesActifs.has(r.id)?S.rolesActifs.delete(r.id):S.rolesActifs.add(r.id);
+      d.className='rtog'+(S.rolesActifs.has(r.id)?' active neu':'');
+    });
+    g.appendChild(d);
+  });
+}
+
+function onNbChange(){
+  S.nbJ=parseInt(document.getElementById('nbJ').value)||10;
+  updatePreselection();
+  updateRatio();
+}
+function setHackMode(mode){
+  S.hackMode=mode;
+  document.getElementById('hackModeRoleBtn').classList.toggle('active', mode==='role');
+  document.getElementById('hackModeCatBtn').classList.toggle('active', mode==='categorie');
+  document.getElementById('hackModeDesc').textContent=mode==='role'
+    ?'Affiche le rôle exact (ex. « Sorcière »).'
+    :'Affiche seulement « Loup-Garou » ou « Villageois ».';
+}
+function setNightMode(mode){
+  S.nightMode=mode;
+  document.getElementById('nightModeAttribBtn').classList.toggle('active', mode==='attribution');
+  document.getElementById('nightModeDecouverteBtn').classList.toggle('active', mode==='decouverte');
+  document.getElementById('nightModeDesc').textContent=mode==='attribution'
+    ?'Vous attribuez chaque rôle à un joueur dans l\'onglet Attribution, avant de démarrer la partie.'
+    :'Distribuez les cartes de rôle vous-même. Lors de la Nuit 1, l\'appli réveille chaque rôle un par un — même ceux qui ne se réveillent jamais habituellement — pour l\'expliquer et noter qui le porte.';
+}
+function updatePreselection(){
+  const n=S.nbJ;
+  const sequence = [
+    // 7 joueurs de base : ancien, voyante, sorcière, salvateur, chasseur (+ 2 loups implicites)
+    {min:7,  id:'ancien'},
+    {min:7,  id:'voyante'},
+    {min:7,  id:'sorciere'},
+    {min:7,  id:'salvateur'},
+    {min:7,  id:'chasseur'},
+    {min:7,  id:'loups'}, // les loups de base
+    {min:8,  id:'cupidon'},
+    {min:9,  id:'ange'},
+    {min:10, id:'corbeau'},
+    {min:11, id:'idiot'},
+    // 12 : 3e loup (géré via ratio, pas un rôle séparé)
+    {min:13, id:'ourse'},
+    {min:14, id:'voleur'},
+    {min:15, id:'loupblanc'},
+    {min:16, id:'petitefille'},
+    // 17 : 4e loup (géré via ratio)
+    {min:18, id:'boucemissaire'},
+    {min:19, id:'flute'},
+    {min:20, id:'enfantsauvage'},
+    // 21 : 5e loup (géré via ratio)
+    {min:24, id:'freres'}, // trio : capacité 3, décalé pour ne jamais dépasser l'effectif disponible
+  ];
+  S.rolesActifs=new Set();
+  sequence.forEach(r=>{ if(n>=r.min) S.rolesActifs.add(r.id); });
+  // Mettre à jour l'affichage de la grille
+  document.querySelectorAll('.rtog').forEach(el=>{
+    const id=el.dataset.id;
+    if(!id) return;
+    const camp=el.dataset.camp||'';
+    const campCls=camp==='inf'?'inf':camp==='neu'?'neu':'';
+    el.className='rtog'+(S.rolesActifs.has(id)?' active '+campCls:'');
+  });
+}
+function nbInfIdeal(n){return n<=11?2:n<=16?3:n<=20?4:5;}
+function getNbInfTarget(){
+  return (S.nbInfCustom!=null&&S.nbInfCustom>0)?S.nbInfCustom:nbInfIdeal(S.nbJ);
+}
+function updateRatio(){
+  const n=S.nbJ;
+  const el=document.getElementById('ratioText');
+  if(!el) return;
+  const nbInf=nbInfIdeal(n);
+  const nbChr=n-nbInf;
+  el.textContent=`${nbChr} Villageois + ${nbInf} Loups-Garous (+ Loup Blanc si utilisé)`;
+  const box=document.getElementById('ratioBox');
+  if(box) box.style.borderColor=n<7||n>25?'var(--rouge)':'var(--gris)';
+  const infInput=document.getElementById('nbInfInput');
+  if(infInput) infInput.placeholder=String(nbInf);
+}
+function onNbInfChange(){
+  const v=parseInt(document.getElementById('nbInfInput').value);
+  S.nbInfCustom=(v>0)?v:null;
+  updateRatio();
+  refreshAllAssignSels();
+}
+
+// Rôles qui peuvent être attribués à plusieurs joueurs (capacité > 1)
+const ROLES_MULTI=['loups','freres',''];
+function roleCapacity(roleId){
+  if(roleId==='loups') return getNbInfTarget();
+  if(roleId==='freres') return 3;
+  return 1;
+}
+function roleDisplaySingular(r){
+  if(r.id==='loups') return 'Loup-Garou';
+  if(r.id==='freres') return 'Frère/Sœur';
+  return r.nom;
+}
+
+function fillAssignSel(sel, j){
+  // Rôles à porteur unique déjà pris par d'autres joueurs
+  const taken=new Set();
+  Object.entries(S.assignments).forEach(([k,v])=>{
+    if(parseInt(k)!==j&&v&&!ROLES_MULTI.includes(v)) taken.add(v);
+  });
+  const curVal=S.assignments[j]||'';
+  const roleOpts=RDEFS.filter(r=>S.rolesActifs.has(r.id));
+  const diurneOpts=RDIURNES.filter(r=>S.rolesActifs.has(r.id));
+  sel.innerHTML='';
+  const base=document.createElement('option'); base.value=''; base.textContent='Villageois (de base)'; sel.appendChild(base);
+  [...roleOpts,...diurneOpts].forEach(r=>{
+    if(ROLES_MULTI.includes(r.id)){
+      // Rôle à plusieurs porteurs : plafonné à sa capacité (ratio Loups-Garous, trio Frères/Sœurs…)
+      const cap=roleCapacity(r.id);
+      const assignedOthers=Object.entries(S.assignments).filter(([k,v])=>parseInt(k)!==j&&v===r.id).length;
+      if(curVal!==r.id&&assignedOthers>=cap) return; // quota atteint
+    } else if(taken.has(r.id)) return; // déjà pris par quelqu'un d'autre
+    const o=document.createElement('option'); o.value=r.id;
+    o.textContent=roleDisplaySingular(r);
+    sel.appendChild(o);
+  });
+  sel.value=curVal;
+  // Couleur selon camp
+  const rd=curVal?getRDef(curVal):null;
+  sel.className='assign-sel '+(rd?campClass(rd.camp):'');
+}
+
+function refreshAllAssignSels(){
+  document.querySelectorAll('.assign-sel[data-j]').forEach(sel=>{
+    fillAssignSel(sel, parseInt(sel.dataset.j));
+  });
+}
+
+function buildAssignGrid(){
+  S.nbJ=parseInt(document.getElementById('nbJ').value)||10;
+  const note=document.getElementById('assignModeNote');
+  if(note) note.style.display=S.nightMode==='decouverte'?'block':'none';
+  const g=document.getElementById('assignGrid'); g.innerHTML='';
+  for(let i=0;i<S.nbJ;i++){
+    const row=document.createElement('div'); row.className='assign-row';
+    const inp=document.createElement('input'); inp.type='text'; inp.className='assign-nom';
+    inp.placeholder=`Joueur ${i+1}`; inp.value=S.noms[i]||'';
+    inp.addEventListener('input',()=>{ S.noms[i]=inp.value.trim()||null; });
+    const sel=document.createElement('select'); sel.className='assign-sel'; sel.dataset.j=i;
+    fillAssignSel(sel, i);
+    sel.addEventListener('change',()=>{
+      S.assignments[i]=sel.value||null;
+      refreshAllAssignSels(); // reconstruire toutes les listes
+    });
+    row.appendChild(inp); row.appendChild(sel); g.appendChild(row);
+  }
+  // Sélecteur Capitaine
+  const sageSel=document.getElementById('sageSetupSel');
+  sageSel.innerHTML='<option value="">— Personne (élu en jeu) —</option>';
+  for(let i=0;i<S.nbJ;i++){
+    const o=document.createElement('option'); o.value=i; o.textContent=`Joueur ${i+1}`;
+    sageSel.appendChild(o);
+  }
+  if(S.sageId!==null) sageSel.value=S.sageId;
+  sageSel.addEventListener('change',()=>{ S.sageId=sageSel.value!==''?parseInt(sageSel.value):null; });
+}
+
+function buildAltSection(){
+  const altRoles=RDEFS.filter(r=>S.rolesActifs.has(r.id)&&r.altKey);
+  const sec=document.getElementById('altSection');
+  const rows=document.getElementById('altRows'); rows.innerHTML='';
+  if(!altRoles.length){sec.style.display='none';return;}
+  sec.style.display='block';
+  altRoles.forEach(r=>{
+    const key=r.altKey;
+    const cur=S.altMap[key]||'impair';
+    const row=document.createElement('div'); row.className='alt-row';
+    row.innerHTML=`<span>${r.nom} actif les nuits :</span>
+    <div class="alt-toggle">
+      <button class="alt-btn${cur==='impair'?' active':''}" onclick="setAlt('${key}','impair',this)">Impaires (1,3,5…)</button>
+      <button class="alt-btn${cur==='pair'?' active':''}" onclick="setAlt('${key}','pair',this)">Paires (2,4,6…)</button>
+    </div>`;
+    rows.appendChild(row);
+  });
+}
+function setAlt(key,val,btn){
+  S.altMap[key]=val;
+  btn.closest('.alt-toggle').querySelectorAll('.alt-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+buildRoleGrid();
+buildAltSection();
+updatePreselection();
+updateRatio();
+
+// ============================================================
+// START
+// ============================================================
+function attributionMissing(){
+  const vals=Object.values(S.assignments).filter(Boolean);
+  const missing=[];
+  [...RDEFS,...RDIURNES].filter(r=>S.rolesActifs.has(r.id)).forEach(r=>{
+    const cap=roleCapacity(r.id);
+    const count=vals.filter(v=>v===r.id).length;
+    if(count<cap) missing.push(cap>1?`${r.nom} (${count}/${cap})`:r.nom);
+  });
+  return missing;
+}
+
+function startGame(){
+  S.nbJ=parseInt(document.getElementById('nbJ').value)||10;
+  if(S.nightMode==='attribution'){
+    const missing=attributionMissing();
+    if(missing.length){
+      switchTab(1);
+      alert('Attribution incomplète — il manque : '+missing.join(', '));
+      return;
+    }
+  }
+  // Récupérer Capitaine du setup si panneau 1 actif
+  const sageSel=document.getElementById('sageSetupSel');
+  if(sageSel.value!=='') S.sageId=parseInt(sageSel.value);
+  S.joueurs=Array.from({length:S.nbJ},(_,i)=>({id:i,nom:(S.noms[i]&&S.noms[i].trim())||`Joueur ${i+1}`,elimine:false,votes:0,roleId:S.assignments[i]||null}));
+  S.tour=1; S.phase='nuit'; S.stepNuit=0;
+  S.nightSels={}; S.nightElimId=null; S._noElim=false;
+  S.sorciereSauv=false; S.sorciereMort=false; S.sorciereMortCibleId=null; S.sorciereSauvDone=false; S.sorciereMortDone=false;
+  S.angeFirst=false; S.ancienDesigne=false; S.victoryType=null;
+  S.coupleIds=[]; S.salvateurCibleId=null; S.corbeauCibleId=null; S.enfantModeleId=null; S.charmedIds=[];
+  S.idiotSpared=false; S.idiotId=null; S.boucExcludedIds=[]; S.boucExcludedIdsPending=[];
+  S.agentDoubleRole=null;
+  S.nonDistribuees=new Set(); S.nameEditorOpen=false;
+  const voleurJ=S.joueurs.find(j=>j.roleId==='voleur');
+  S.agentdPorteurId=voleurJ?voleurJ.id:null;
+  document.getElementById('screen-setup').style.display='none';
+  document.getElementById('screen-game').style.display='block';
+  renderPlayers(); renderContent();
+}
+
+// ============================================================
+// JOUEURS
+// ============================================================
+function getAlive(){return S.joueurs.filter(j=>!j.elimine);}
+function getAliveLoups(){return S.joueurs.filter(j=>!j.elimine&&(j.roleId==='loups'||j.roleId==='loupblanc'));}
+
+function renderPlayers(){
+  const list=document.getElementById('playersList');
+  list.innerHTML='';
+  const alive=getAlive().length;
+  document.getElementById('scAlive').textContent=alive;
+  document.getElementById('scElim').textContent=S.joueurs.filter(j=>j.elimine).length;
+  // Capitaine indicator
+  const sageJ=S.sageId!==null?S.joueurs[S.sageId]:null;
+  document.getElementById('sageIndicator').textContent='⭐ Capitaine : '+(sageJ&&!sageJ.elimine?sageJ.nom:'—');
+
+  S.joueurs.forEach(j=>{
+    const div=document.createElement('div');
+    const isCouple=S.coupleIds.includes(j.id)&&!j.elimine;
+    div.className='pcard'+(j.elimine?' elim':'')+(isCouple?' couple-hi':'');
+    const left=document.createElement('div'); left.className='pleft';
+    const nm=document.createElement('div'); nm.className='pname'; nm.textContent=jNom(j)+(j.id===S.sageId&&!j.elimine?' ⭐':'');
+    left.appendChild(nm);
+    // Rôle badge
+    const rid=j.roleId;
+    if(rid){const rd=getRDef(rid);if(rd){const rb=document.createElement('div');rb.className='prole '+campClass(rd.camp);rb.textContent=rd.nom;left.appendChild(rb);}}
+    else{const rb=document.createElement('div');rb.className='prole chr';rb.textContent='Villageois';left.appendChild(rb);}
+    const right=document.createElement('div'); right.className='pright';
+    const vb=document.createElement('div'); vb.className='vbadge'+(j.votes>0?' vis':''); vb.textContent=j.votes;
+    if(!j.elimine){
+      const eb=document.createElement('button'); eb.className='elim-btn'; eb.innerHTML='✕'; eb.title='Éliminer';
+      eb.addEventListener('click',e=>{e.stopPropagation();elimJ(j.id);});
+      right.appendChild(vb); right.appendChild(eb);
+    } else {
+      const rb2=document.createElement('button'); rb2.className='revive-btn'; rb2.innerHTML='↩'; rb2.title='Réintégrer';
+      rb2.addEventListener('click',e=>{e.stopPropagation();reviveJ(j.id);});
+      right.appendChild(rb2);
+    }
+    div.appendChild(left); div.appendChild(right); list.appendChild(div);
+  });
+}
+
+// Point d'entrée unique pour toute mort en jeu : gère amoureux, Enfant Sauvage
+// et Chasseur de façon cohérente, quelle que soit la cause du décès.
+function handleDeath(id){
+  if(id==null) return false;
+  const j=S.joueurs[id];
+  if(!j||j.elimine) return false;
+  j.elimine=true; j.votes=0;
+  const wasCapitaine=S.sageId===id;
+  if(wasCapitaine) S.sageId=null;
+  checkEnfantSauvage(id);
+  if(S.coupleIds.includes(id)){
+    const partner=S.coupleIds.find(c=>c!==id);
+    if(partner!=null&&!S.joueurs[partner].elimine){
+      setTimeout(()=>{
+        alert(`💔 ${j.nom} est éliminé·e — son âme-sœur ${S.joueurs[partner].nom} meurt de chagrin !`);
+        const partnerWasCap=handleDeath(partner);
+        renderPlayers(); checkVictory();
+        if(partnerWasCap&&S.phase!=='victoire') setTimeout(()=>openCapitaineModal(true),300);
+      },200);
+    }
+  }
+  if(j.roleId==='chasseur'){
+    setTimeout(()=>promptChasseur(j),250);
+  }
+  return wasCapitaine;
+}
+
+function checkEnfantSauvage(eliminatedId){
+  if(S.enfantModeleId!=null&&eliminatedId===S.enfantModeleId){
+    const es=S.joueurs.find(j=>j.roleId==='enfantsauvage'&&!j.elimine);
+    S.enfantModeleId=null; // ne se déclenche qu'une fois
+    if(es){
+      es.roleId='loups';
+      setTimeout(()=>{ alert(`🐺 Le modèle de ${es.nom} (Enfant Sauvage) est mort — ${es.nom} se transforme en Loup-Garou !`); renderPlayers(); },250);
+    }
+  }
+}
+
+function elimJ(id){
+  const wasCap=handleDeath(id);
+  renderPlayers(); checkVictory();
+  if(wasCap&&S.phase!=='victoire'){
+    setTimeout(()=>openCapitaineModal(true),300);
+  }
+}
+function reviveJ(id){S.joueurs[id].elimine=false; renderPlayers();}
+
+// ============================================================
+// MODAL CHASSEUR
+// ============================================================
+function promptChasseur(chasseurJ){
+  const sel=document.getElementById('chasseurSel');
+  sel.innerHTML='';
+  const candidats=getAlive().filter(j=>j.id!==chasseurJ.id);
+  if(!candidats.length){ return; }
+  candidats.forEach(j=>{const o=document.createElement('option');o.value=j.id;o.textContent=jNom(j);sel.appendChild(o);});
+  document.getElementById('chasseurModalDesc').textContent=`${chasseurJ.nom} vient de mourir. Choisissez qui il abat avant de s'effondrer.`;
+  document.getElementById('chasseurModal').dataset.shooter=chasseurJ.id;
+  document.getElementById('chasseurModal').classList.remove('hidden');
+}
+function confirmChasseur(){
+  const sel=document.getElementById('chasseurSel');
+  const targetId=parseInt(sel.value);
+  document.getElementById('chasseurModal').classList.add('hidden');
+  if(isNaN(targetId)) return;
+  const wasCap=handleDeath(targetId);
+  renderPlayers(); renderContent(); checkVictory();
+  if(wasCap&&S.phase!=='victoire') setTimeout(()=>openCapitaineModal(true),300);
+}
+
+// ============================================================
+// MODAL BOUC ÉMISSAIRE
+// ============================================================
+function openBoucModal(){
+  const list=document.getElementById('boucCheckList');
+  list.innerHTML='';
+  getAlive().forEach(j=>{
+    const row=document.createElement('label'); row.className='modal-check-row';
+    row.innerHTML=`<input type="checkbox" value="${j.id}"> ${jNom(j)}`;
+    list.appendChild(row);
+  });
+  document.getElementById('boucModal').classList.remove('hidden');
+}
+function confirmBouc(){
+  const checked=Array.from(document.querySelectorAll('#boucCheckList input:checked')).map(i=>parseInt(i.value));
+  S.boucExcludedIdsPending=checked;
+  document.getElementById('boucModal').classList.add('hidden');
+  transitionToNight();
+}
+
+// ============================================================
+// MODAL CAPITAINE
+// ============================================================
+function openCapitaineModal(transfert){
+  const sel=document.getElementById('sageSel');
+  sel.innerHTML='<option value="">— Personne —</option>';
+  getAlive().forEach(j=>{const o=document.createElement('option');o.value=j.id;o.textContent=jNom(j);sel.appendChild(o);});
+  if(S.sageId!==null) sel.value=S.sageId;
+  document.getElementById('sageModalTitle').textContent=transfert?'⭐ Le Capitaine désigne son successeur':'⭐ Changer le Capitaine';
+  document.getElementById('sageModalCancel').style.display=transfert?'none':'';
+  document.getElementById('sageModal').classList.remove('hidden');
+}
+function closeCapitaineModal(){document.getElementById('sageModal').classList.add('hidden');}
+function showRevealOverlay(nom, role, camp){
+  const ov=document.getElementById('revealOverlay');
+  ov.className='reveal-overlay '+(camp==='inf'?'inf':camp==='jou'?'jou':'chr');
+  const color=camp==='inf'?'var(--rouge2)':camp==='jou'?'var(--or)':'var(--violet3)';
+  document.getElementById('revealNom').style.color=color;
+  document.getElementById('revealNom').textContent=nom;
+  document.getElementById('revealRole').style.color=color;
+  document.getElementById('revealRole').textContent=role;
+  ov.classList.remove('hidden');
+}
+function revealVoyante(){
+  if(S.hackReveal) showRevealOverlay(S.hackReveal.nom, S.hackReveal.affichage, S.hackReveal.couleurCamp);
+}
+function openVoyanteReveal(el){
+  const nom=el.getAttribute('data-nom');
+  const aff=el.getAttribute('data-aff');
+  const camp=el.getAttribute('data-camp');
+  showRevealOverlay(nom,aff,camp);
+}
+function hideRevealOverlay(){
+  document.getElementById('revealOverlay').classList.add('hidden');
+}
+function confirmCapitaine(){
+  const v=document.getElementById('sageSel').value;
+  S.sageId=v!==''?parseInt(v):null;
+  closeCapitaineModal(); renderPlayers();
+}
+
+// ============================================================
+// SÉQUENCE NUIT
+// ============================================================
+function isRoleActive(r){
+  // Rôles sans réveil nocturne propre
+  if(r.id==='ancien') return false;
+  if(r.id==='idiot') return false;
+  if(r.id==='boucemissaire') return false;
+  if(r.id==='chasseur') return false;
+  if(r.id==='petitefille') return false; // passive pendant le tour des Loups, pas d'étape propre
+  // Pour les Loups : au moins un Loup en vie
+  if(r.id==='loups') return S.joueurs.some(j=>(j.roleId==='loups'||j.roleId==='loupblanc')&&!j.elimine);
+  // Porteur éliminé ou non attribué → skip
+  const porteur=S.joueurs.find(j=>j.roleId===r.id&&!j.elimine);
+  if(!porteur) return false;
+  // Alternance
+  if(r.altKey){
+    const parity=S.tour%2===0?'pair':'impair';
+    if(S.altMap[r.altKey]&&S.altMap[r.altKey]!==parity) return false;
+  }
+  return true;
+}
+
+function isDecouverteNuit1(){
+  return S.tour===1 && S.nightMode==='decouverte';
+}
+
+function getNightSeq(){
+  if(isDecouverteNuit1()){
+    // Nuit 1 « Découverte » : on réveille absolument tout le monde, même les rôles
+    // qui ne se réveillent jamais normalement, pour expliquer chaque rôle et
+    // attribuer les cartes en direct.
+    return [...RDEFS,...RDIURNES]
+      .filter(r=>S.rolesActifs.has(r.id))
+      .sort((a,b)=>a.ordre-b.ordre);
+  }
+  const isFirst=S.tour===1;
+  return RDEFS
+    .filter(r=>S.rolesActifs.has(r.id))
+    .filter(r=>isFirst?true:!r.nuit1)
+    .filter(r=>!r.nuit1||isFirst)
+    .filter(r=>isRoleActive(r))
+    .sort((a,b)=>a.ordre-b.ordre);
+}
+
+// ============================================================
+// ATTRIBUTION EN DIRECT (Nuit 1 « Découverte »)
+// ============================================================
+function decouverteTakenPlayers(roleId){
+  const taken=new Set();
+  S.joueurs.forEach(j=>{ if(j.roleId&&j.roleId!==roleId) taken.add(j.id); });
+  return taken;
+}
+
+// Joueurs identifiés comme porteurs de roleId, pour les besoins de l'attribution.
+// Cas particulier du Voleur : une fois son rôle final choisi, son roleId change
+// (il devient réellement ce personnage) — on garde donc la trace de son identité
+// d'origine séparément, sinon l'attribution semblerait annulée.
+function roleHolderIds(roleId){
+  if(roleId==='voleur') return S.agentdPorteurId!=null?[S.agentdPorteurId]:[];
+  return S.joueurs.filter(j=>j.roleId===roleId).map(j=>j.id);
+}
+
+function stepAttributionOk(role){
+  if(!role) return true;
+  if(S.nonDistribuees.has(role.id)) return true;
+  const cap=roleCapacity(role.id);
+  return roleHolderIds(role.id).length>=cap;
+}
+
+function toggleNonDistribuee(roleId){
+  if(S.nonDistribuees.has(roleId)) S.nonDistribuees.delete(roleId);
+  else S.nonDistribuees.add(roleId);
+  renderContent();
+}
+
+function toggleNameEditor(){
+  S.nameEditorOpen=!S.nameEditorOpen;
+  renderContent();
+}
+
+function renamePlayer(id,val){
+  const nom=(val||'').trim()||`Joueur ${id+1}`;
+  S.joueurs[id].nom=nom; S.noms[id]=nom;
+  setTimeout(()=>{ renderContent(); renderPlayers(); },0);
+}
+
+function renderNameEditorToggle(){
+  const grid=S.nameEditorOpen?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;max-height:280px;overflow-y:auto;">
+    ${S.joueurs.map(j=>`<input type="text" class="assign-nom" value="${j.nom.replace(/"/g,'&quot;')}" placeholder="Joueur ${j.id+1}" onchange="renamePlayer(${j.id},this.value)">`).join('')}
+  </div>`:'';
+  return `<div style="margin-bottom:14px;">
+    <button onclick="toggleNameEditor()" style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--gris);background:var(--noir3);color:var(--creme2);font-size:.78rem;cursor:pointer;-webkit-appearance:none;text-align:left;">✏️ ${S.nameEditorOpen?'Masquer les noms':'Modifier les noms des joueurs'}</button>
+    ${grid}
+  </div>`;
+}
+
+function renderAttribBlock(role){
+  const cap=roleCapacity(role.id);
+  const holderIds=roleHolderIds(role.id);
+  const current=holderIds.map(id=>S.joueurs[id]);
+  const taken=decouverteTakenPlayers(role.id);
+  const nonDistribuee=S.nonDistribuees.has(role.id);
+  const colorClass=role.id==='loups'?' inf':'';
+  const btns=S.joueurs.map(j=>{
+    const isSel=holderIds.includes(j.id);
+    const disabled=!isSel&&(taken.has(j.id)||current.length>=cap);
+    return `<button class="nsel-btn${isSel?' sel'+colorClass:''}"${disabled?' disabled':''} onclick="toggleAttrib('${role.id}',${j.id})">${jNom(j)}</button>`;
+  }).join('');
+  const title=cap>1?`Qui sont les ${role.nom} ? (${current.length}/${cap})`:'Qui a cette carte ?';
+  const hint=cap>1
+    ?`Cliquez sur chaque joueur qui a reçu une carte ${roleDisplaySingular(role)}.`
+    :(current.length?`<strong>${current[0].nom}</strong> porte ce rôle.`:'Cliquez sur le joueur qui a reçu cette carte.');
+  const nonDistribueeBtn=current.length<cap
+    ?`<button onclick="toggleNonDistribuee('${role.id}')" style="width:100%;margin-top:10px;padding:12px;border-radius:8px;border:1px solid ${nonDistribuee?'var(--vert2)':'var(--gris2)'};background:${nonDistribuee?'rgba(46,139,69,.12)':'rgba(255,255,255,.04)'};color:${nonDistribuee?'var(--vert2)':'var(--gris2)'};font-family:Georgia,serif;font-size:.82rem;cursor:pointer;-webkit-appearance:none;">${nonDistribuee?'✓ Carte(s) non distribuée(s) — cliquez pour annuler':'🃏 Cette carte n\'a pas été distribuée'}</button>`
+    :'';
+  return `<div class="info-box ${role.id==='loups'?'rouge':'violet'}">
+    <div class="info-box-title">${title}</div>
+    <p style="margin-bottom:8px">${hint}</p>
+    <div class="nsel-grid">${btns}</div>
+    ${nonDistribueeBtn}
+  </div>`;
+}
+
+function toggleAttrib(roleId,playerId){
+  const j=S.joueurs[playerId];
+  if(j.roleId===roleId){
+    j.roleId=null; delete S.assignments[playerId];
+    if(roleId==='voleur') S.agentdPorteurId=null;
+  } else {
+    if(j.roleId) return; // déjà porteur d'un autre rôle
+    const cap=roleCapacity(roleId);
+    if(cap<=1){
+      S.joueurs.forEach(x=>{ if(x.roleId===roleId){ x.roleId=null; delete S.assignments[x.id]; } });
+    } else {
+      const current=S.joueurs.filter(x=>x.roleId===roleId).length;
+      if(current>=cap) return;
+    }
+    j.roleId=roleId; S.assignments[playerId]=roleId;
+    S.nonDistribuees.delete(roleId);
+    if(roleId==='voleur') S.agentdPorteurId=playerId;
+  }
+  renderContent(); renderPlayers();
+}
+
+// ============================================================
+// VOISINS DE LA MONTREUSE D'OURS
+// ============================================================
+function getOurseVoisins(){
+  const ourseJ=S.joueurs.find(j=>j.roleId==='ourse'&&!j.elimine);
+  if(!ourseJ) return [];
+  const alive=getAlive();
+  const idx=alive.findIndex(j=>j.id===ourseJ.id);
+  if(idx===-1) return [];
+  const n=alive.length;
+  const gauche=alive[(idx-1+n)%n];
+  const droite=alive[(idx+1)%n];
+  return [gauche,droite];
+}
+
+// ============================================================
+// RENDER CONTENT
+// ============================================================
+function renderContent(){
+  hideHackBar();
+  const area=document.getElementById('contentArea');
+  const dot=document.getElementById('pdot');
+  const lbl=document.getElementById('plbl');
+  const ctr=document.getElementById('tctr');
+
+  if(S.phase==='nuit'){
+    dot.className='pdot nuit'; lbl.textContent='Phase de Nuit'; ctr.textContent=`Tour ${S.tour}`;
+    const seq=getNightSeq();
+    if(S.stepNuit>=seq.length){S.phase='bilan';renderContent();return;}
+    renderNightStep(area,seq);
+  } else if(S.phase==='bilan'){
+    dot.className='pdot fin'; lbl.textContent='Bilan de la nuit'; ctr.textContent=`Tour ${S.tour}`;
+    renderBilan(area);
+  } else if(S.phase==='jour'){
+    dot.className='pdot jour'; lbl.textContent='Phase de Jour'; ctr.textContent=`Tour ${S.tour}`;
+    renderJour(area);
+  } else if(S.phase==='victoire'){
+    dot.className='pdot fin'; lbl.textContent='Fin de partie'; ctr.textContent='';
+    renderVictoire(area);
+  }
+}
+
+function hideHackBar(){
+  S.hackReveal=null;
+}
+function renderNightStep(area, seq){
+  const role=seq[S.stepNuit];
+  const n=seq.length;
+  const progress=seq.map((_,i)=>`<div class="np${i<S.stepNuit?' done':i===S.stepNuit?' cur':''}"></div>`).join('');
+  const cc=role.camp==='inf'?'inf':role.camp==='bon'?'or':role.camp==='neu'?'neu':'';
+  const curSel=S.nightSels[S.stepNuit]||[];
+  const attribHTML=isDecouverteNuit1()?renderAttribBlock(role):'';
+
+  // Infos contextuelles selon le rôle
+  let ctxHTML='';
+  if(role.id==='ourse'){
+    const voisins=getOurseVoisins();
+    if(voisins.length===2){
+      const infVoisins=voisins.filter(v=>v.roleId==='loups'||v.roleId==='loupblanc');
+      const ourseJ=S.joueurs.find(j=>j.roleId==='ourse'&&!j.elimine);
+      let msg='';
+      if(infVoisins.length>0){
+        msg=`<span style="color:var(--rouge2)">⚠️ GROGNEMENT — un voisin est un Loup-Garou</span> (faire signe discret)`;
+      } else {
+        msg=`<span style="color:var(--vert2)">✓ L'ours reste calme</span> (ne rien faire)`;
+      }
+      ctxHTML=`<div class="info-box violet" style="margin-top:12px">
+        <div class="info-box-title">Voisins de la Montreuse d'Ours (${ourseJ?ourseJ.nom:'?'})</div>
+        <p>Gauche : <strong>${jNom(voisins[0])}</strong> — Droite : <strong>${jNom(voisins[1])}</strong></p>
+        <p style="margin-top:6px">${msg}</p>
+      </div>`;
+    }
+  }
+
+  if(role.id==='voyante'){
+    const revealHTML=`<div id="hackRevealPlaceholder"></div>`;
+    const voyanteJ=S.joueurs.find(j=>j.roleId==='voyante'&&!j.elimine);
+    const excludeId=voyanteJ?voyanteJ.id:null;
+    ctxHTML=renderNightSelectorExclude(role,curSel,'','',revealHTML,excludeId);
+  }
+
+  if(role.id==='loups'){
+    const nbInf=getAliveLoups().length;
+    const salvateurStep=getNightSeq().findIndex(r=>r.id==='salvateur');
+    const salvateurSel=salvateurStep!==-1?(S.nightSels[salvateurStep]||[]):[];
+    const protege=salvateurSel.length?S.joueurs[salvateurSel[0]]:null;
+    const protegeBox=protege?`<div class="info-box vert" style="margin-bottom:12px">
+      <div class="info-box-title">Protégé·e par le Salvateur cette nuit</div>
+      <p><strong>${jNom(protege)}</strong> ne peut pas être dévoré·e.</p>
+    </div>`:'';
+    const petitefille=S.rolesActifs.has('petitefille')?S.joueurs.find(j=>j.roleId==='petitefille'&&!j.elimine):null;
+    const petitefilleNote=petitefille?`<div style="margin-bottom:12px"><button onclick="elimPetiteFille()" style="width:100%;padding:12px;border-radius:8px;border:1px solid var(--gris2);background:rgba(255,255,255,.04);color:var(--gris2);font-family:Georgia,serif;font-size:.82rem;cursor:pointer;-webkit-appearance:none;text-align:left;">👁 La Petite Fille a été repérée en train d'espionner — la dévorer</button></div>`:'';
+    ctxHTML=protegeBox+petitefilleNote+`<div class="info-box rouge" style="margin-bottom:12px">
+      <div class="info-box-title">Loups-Garous en vie</div>
+      <p>Il reste <strong>${nbInf}</strong> Loup${nbInf>1?'s':''}-Garou${nbInf>1?'s':''} en jeu : ${getAliveLoups().map(j=>jNom(j)).join(', ')||'—'}</p>
+    </div>`+renderNightSelector(role,curSel,'inf');
+  }
+
+  if(role.id==='loupblanc'){
+    const lb=S.joueurs.find(j=>j.roleId==='loupblanc'&&!j.elimine);
+    const fellow=getAliveLoups().filter(j=>lb&&j.id!==lb.id);
+    if(!fellow.length){
+      ctxHTML=`<div class="info-box rouge" style="margin-top:12px"><div class="info-box-title">Aucune cible</div><p>Il n'y a pas d'autre Loup-Garou à dévorer cette nuit.</p></div>`;
+    } else {
+      const btns=fellow.map(j=>{
+        const isSel=curSel.includes(j.id);
+        return `<button class="nsel-btn${isSel?' sel inf':''}" onclick="toggleNSel(${S.stepNuit},${j.id},1,'inf')">${jNom(j)}</button>`;
+      }).join('');
+      const selNames=curSel.map(id=>S.joueurs[id]?jNom(S.joueurs[id]):'?').join(', ');
+      ctxHTML=`<div style="margin-top:12px">
+        <div class="nsel-label">Complice à dévorer en secret (optionnel)</div>
+        <div class="nsel-grid">${btns}</div>
+        <div class="nsel-summary" id="nselSum${S.stepNuit}">${selNames?`<strong>${selNames}</strong>`:'Aucune sélection — le Loup Blanc épargne les siens ce soir.'}</div>
+      </div>`;
+    }
+  }
+
+  if(role.id==='sorciere'){
+    const loupsStep=getNightSeq().findIndex(r=>r.id==='loups');
+    const loupsCible=loupsStep!==-1?(S.nightSels[loupsStep]||[]):[];
+    const cibleJ=loupsCible.length?S.joueurs[loupsCible[0]]:null;
+    const cibleNom=cibleJ?cibleJ.nom:'inconnue';
+
+    const alive=getAlive();
+    const mortSelectorHTML=S.sorciereMort?(
+      S.sorciereMortCibleId!==null
+        ?`<div class="info-box rouge" style="margin-top:12px"><div class="info-box-title">Empoisonnement confirmé</div><p><strong>${S.joueurs[S.sorciereMortCibleId]?.nom}</strong> boira la potion de mort cette nuit.</p></div>`
+        :`<div style="margin-top:14px"><div class="nsel-label">Qui la Sorcière empoisonne-t-elle ?</div><div class="nsel-grid">${alive.map(j=>`<button class="nsel-btn" onclick="setSorciereMortCible(${j.id})">${j.nom}</button>`).join('')}</div><div class="nsel-summary">Aucune sélection.</div></div>`
+    ):'';
+
+    ctxHTML=`<div class="info-box rouge" style="margin-bottom:12px">
+      <div class="info-box-title">Cible des Loups-Garous cette nuit</div>
+      <p><strong>${cibleNom}</strong></p>
+    </div>
+    <div class="ministre-btns">
+      <button class="minist-btn${S.sorciereSauvDone?' used':''}" onclick="useSorciereSauv()" ${S.sorciereSauvDone?'disabled':''}>
+        ${S.sorciereSauvDone?'✓ Potion de vie déjà utilisée (partie)':'🧪 Sauver la victime (potion de vie, 1x/partie)'}
+      </button>
+      <button class="minist-btn${S.sorciereMortDone?' used':''}" onclick="useSorciereMort()" ${S.sorciereMortDone?'disabled':''}>
+        ${S.sorciereMort?'✓ Empoisonnement en cours…':S.sorciereMortDone?'✓ Potion de mort déjà utilisée (partie)':'☠️ Empoisonner un joueur (potion de mort, 1x/partie)'}
+      </button>
+    </div>
+    ${mortSelectorHTML}`;
+  }
+
+  if(role.id==='salvateur'){
+    ctxHTML=renderNightSelectorExclude(role,curSel,'',null,null,S.salvateurPrevCibleId);
+  }
+  if(role.id==='corbeau'){
+    ctxHTML=renderNightSelectorExclude(role,curSel,'',null,null,S.corbeauPrevCibleId);
+  }
+
+  if(role.id==='voleur'){
+    const assignedRoleIds=Object.values(S.assignments).filter(Boolean);
+    const hasAssign=assignedRoleIds.length>0;
+    const nbInfTotal=getNbInfTarget();
+    const opts=[];
+
+    if(hasAssign){
+      const assignedSet=new Set(assignedRoleIds);
+      [...RDEFS,...RDIURNES]
+        .filter(r=>S.rolesActifs.has(r.id)&&r.id!=='voleur'&&r.id!=='loups'&&!assignedSet.has(r.id))
+        .forEach(r=>opts.push({v:r.id,lbl:r.nom}));
+      const nbInfAssigned=assignedRoleIds.filter(r=>r==='loups').length;
+      const nbInfRest=Math.max(0,nbInfTotal-nbInfAssigned);
+      if(nbInfRest>0) opts.push({v:'loups',lbl:`Loup-Garou (${nbInfRest} carte${nbInfRest>1?'s':''})`});
+      const nbAvecRole=assignedRoleIds.length;
+      const nbVillageois=Math.max(0,S.nbJ-nbAvecRole);
+      if(nbVillageois>0) opts.push({v:'__croyant__',lbl:`Villageois (${nbVillageois} carte${nbVillageois>1?'s':''})`});
+    } else {
+      RDEFS.filter(r=>S.rolesActifs.has(r.id)&&r.id!=='voleur'&&r.id!=='loups').forEach(r=>opts.push({v:r.id,lbl:r.nom}));
+      RDIURNES.filter(r=>S.rolesActifs.has(r.id)).forEach(r=>opts.push({v:r.id,lbl:r.nom}));
+      opts.push({v:'loups',lbl:`Loup-Garou (${nbInfTotal} au total)`});
+      opts.push({v:'__croyant__',lbl:'Villageois'});
+    }
+
+    const curVal=S.agentDoubleRole||(S.agentDoubleRole===null?'__croyant__':'');
+    ctxHTML=`<div class="info-box or" style="margin-top:12px">
+      <div class="info-box-title">Rôle choisi par le Voleur</div>
+      <p style="font-size:.75rem;color:var(--creme2);margin-bottom:8px;">Montrez deux de ces cartes au Voleur.</p>
+      <select class="assign-sel bon" id="agentDoubleRoleSel" onchange="setVoleurRole(this.value)">
+        <option value="">— En attente du choix —</option>
+        ${opts.map(o=>`<option value="${o.v}"${curVal===o.v?' selected':''}>${o.lbl}</option>`).join('')}
+      </select>
+      ${opts.length===0?'<p style="color:var(--gris2);font-size:.78rem;margin-top:6px">Aucun rôle disponible. Vérifiez l\'attribution dans le setup.</p>':''}
+    </div>`;
+  }
+
+  if(role.id==='cupidon'){
+    ctxHTML=renderNightSelector(role,curSel,'vert','Désigner les deux amoureux');
+  }
+
+  if(role.id==='enfantsauvage'){
+    const es=S.joueurs.find(j=>j.roleId==='enfantsauvage'&&!j.elimine);
+    ctxHTML=renderNightSelectorExclude(role,curSel,'',"Choisir le modèle (joueur à copier)",null,es?es.id:null);
+  }
+
+  if(role.id==='freres'){
+    const freres=S.joueurs.filter(j=>j.roleId==='freres');
+    ctxHTML=`<div class="info-box violet">
+      <div class="info-box-title">Frères et Sœurs</div>
+      <p>${freres.length?freres.map(j=>`<strong>${jNom(j)}</strong>`).join(', '):'Aucun joueur attribué pour l\'instant.'}</p>
+      ${freres.length===3?'<p style="margin-top:6px">Ils se reconnaissent et se rendorment.</p>':''}
+    </div>`;
+  }
+
+  if(role.id==='flute'){
+    const fluteJ=S.joueurs.find(j=>j.roleId==='flute'&&!j.elimine);
+    const candidats=getAlive().filter(j=>(!fluteJ||j.id!==fluteJ.id)&&!S.charmedIds.includes(j.id));
+    const dejaCharmes=getAlive().filter(j=>S.charmedIds.includes(j.id));
+    const btns=candidats.map(j=>{
+      const isSel=curSel.includes(j.id);
+      return `<button class="nsel-btn${isSel?' sel vert':''}" onclick="toggleNSel(${S.stepNuit},${j.id},2,'vert')">${jNom(j)}</button>`;
+    }).join('');
+    const selNames=curSel.map(id=>S.joueurs[id]?jNom(S.joueurs[id]):'?').join(', ');
+    const dejaBox=dejaCharmes.length?`<div class="info-box vert" style="margin-bottom:12px"><div class="info-box-title">Déjà charmé·e·s</div><p>${dejaCharmes.map(j=>jNom(j)).join(', ')}</p></div>`:'';
+    ctxHTML=dejaBox+(candidats.length?`<div style="margin-top:12px">
+      <div class="nsel-label">Deux nouveaux joueurs à charmer</div>
+      <div class="nsel-grid">${btns}</div>
+      <div class="nsel-summary" id="nselSum${S.stepNuit}">${selNames?`<strong>${selNames}</strong>`:'Aucune sélection.'}</div>
+    </div>`:'<div class="info-box vert"><p>Plus aucun joueur à charmer ce soir.</p></div>');
+  }
+
+  if(!ctxHTML&&role.maxSel>0){
+    ctxHTML=renderNightSelector(role,curSel,'');
+  }
+
+  const nameEditorHTML=isDecouverteNuit1()?renderNameEditorToggle():'';
+
+  area.innerHTML=`<div class="pc">
+    <div class="eyebrow">Étape ${S.stepNuit+1}/${n} — Phase de Nuit · Tour ${S.tour}</div>
+    <div class="ptitle">Thiercelieux dort…</div>
+    <div class="pdesc">Tous les yeux sont fermés.</div>
+    <div class="night-prog">${progress}</div>
+    ${nameEditorHTML}
+    <div class="rspot ${cc}">
+      <div class="rstep">Rôle ${S.stepNuit+1} sur ${n}</div>
+      <div class="rname">${role.nom}${(() => {
+        if(role.id==='loups'||role.id==='freres') return '';
+        const holderId=roleHolderIds(role.id)[0];
+        const p=holderId!=null?S.joueurs[holderId]:null;
+        return (p&&!p.elimine) ? '<span style="font-size:.9rem;font-weight:400;opacity:.6;margin-left:10px">— '+p.nom+'</span>' : '';
+      })()}</div>
+      <div class="rinstr">${role.instr}</div>
+      ${role.note?`<div class="rnote">💡 ${role.note}</div>`:''}
+      ${attribHTML}
+      ${ctxHTML}
+    </div>
+    ${buildNightLog(S.stepNuit)}
+  </div>`;
+  // Voyante : créer le bouton reveal dans le placeholder (toujours présent)
+  if(role.id==='voyante'){
+    const placeholder=document.getElementById('hackRevealPlaceholder');
+    if(placeholder){
+      const btn=document.createElement('button');
+      btn.id='hackOpenBtn';
+      btn.setAttribute('onclick','openVoyanteReveal(this)');
+      btn.style.cssText='display:none;width:100%;padding:22px 16px;border-radius:10px;text-align:center;cursor:pointer;border:2px solid #6FA8DC;background:rgba(22,41,79,.35);margin-top:16px;-webkit-appearance:none;';
+      btn.innerHTML=`<div class="hob-name" style="font-family:Georgia,serif;font-size:1.4rem;font-weight:700;color:#6FA8DC;margin-bottom:8px;"></div>
+        <div class="hob-sub" style="font-size:.65rem;letter-spacing:.18em;color:#6FA8DC;text-transform:uppercase;opacity:.7;">▶ Appuyer pour révéler en plein écran</div>`;
+      placeholder.appendChild(btn);
+      // Restaurer l'état si un joueur était déjà sélectionné (ex : retour arrière)
+      if(S.hackReveal){
+        const c=S.hackReveal.couleurCamp;
+        const color=c==='inf'?'#C43030':c==='jou'?'#C8960C':'#6FA8DC';
+        btn.style.display='block';
+        btn.style.borderColor=color;
+        btn.setAttribute('data-nom',S.hackReveal.nom);
+        btn.setAttribute('data-aff',S.hackReveal.affichage);
+        btn.setAttribute('data-camp',c);
+        btn.querySelector('.hob-name').textContent=S.hackReveal.nom;
+        btn.querySelector('.hob-name').style.color=color;
+        btn.querySelector('.hob-sub').style.color=color;
+      }
+    }
+  }
+}
+
+function renderNightSelector(role,curSel,colorClass,labelOverride,extraHTML){
+  return renderNightSelectorExclude(role,curSel,colorClass,labelOverride,extraHTML,null);
+}
+function renderNightSelectorExclude(role,curSel,colorClass,labelOverride,extraHTML,excludeId){
+  const alive=getAlive().filter(j=>j.id!==excludeId);
+  const label=labelOverride||(role.maxSel===1?'Joueur désigné':role.maxSel===2?'Deux joueurs désignés':`${role.maxSel} joueurs désignés`);
+  const btns=alive.map(j=>{
+    const isSel=curSel.includes(j.id);
+    return `<button class="nsel-btn${isSel?' sel '+(colorClass||''):''}" onclick="toggleNSel(${S.stepNuit},${j.id},${role.maxSel},'${colorClass||''}')">${jNom(j)}</button>`;
+  }).join('');
+  const selNames=curSel.map(id=>S.joueurs[id]?jNom(S.joueurs[id]):'?').join(', ');
+  return `<div style="margin-top:12px">
+    <div class="nsel-label">${label}</div>
+    <div class="nsel-grid">${btns}</div>
+    <div class="nsel-summary" id="nselSum${S.stepNuit}">${selNames?`<strong>${selNames}</strong>`:'Aucune sélection.'}</div>
+    ${extraHTML||''}
+  </div>`;
+}
+
+function toggleNSel(stepIdx,jid,maxSel,colorClass){
+  if(!S.nightSels[stepIdx]) S.nightSels[stepIdx]=[];
+  const sel=S.nightSels[stepIdx];
+  const pos=sel.indexOf(jid);
+  if(pos!==-1) sel.splice(pos,1);
+  else if(maxSel===1) S.nightSels[stepIdx]=[jid];
+  else if(sel.length<maxSel) sel.push(jid);
+  else { S.nightSels[stepIdx]=[...sel.slice(1),jid]; }
+
+  // Mettre à jour les boutons sans re-render complet
+  const seq=getNightSeq();
+  const role=seq[stepIdx];
+  document.querySelectorAll('.nsel-btn').forEach(btn=>{
+    const m=btn.getAttribute('onclick').match(/toggleNSel\(\d+,(\d+)/);
+    if(!m) return;
+    const bid=parseInt(m[1]);
+    const isSel=S.nightSels[stepIdx].includes(bid);
+    btn.className='nsel-btn'+(isSel?' sel '+(colorClass||''):'');
+  });
+  const sumEl=document.getElementById(`nselSum${stepIdx}`);
+  const selNames=S.nightSels[stepIdx].map(id=>S.joueurs[id]?.nom||'?').join(', ');
+  if(sumEl) sumEl.innerHTML=selNames?`<strong>${selNames}</strong>`:'Aucune sélection.';
+
+  // Stocker couple si Cupidon
+  if(role&&role.id==='cupidon'&&S.nightSels[stepIdx].length===2){
+    S.coupleIds=S.nightSels[stepIdx].slice();
+  }
+  // Stocker cibles salvateur/corbeau/enfant sauvage
+  if(role&&role.id==='salvateur') S.salvateurCibleId=S.nightSels[stepIdx][0]??null;
+  if(role&&role.id==='corbeau') S.corbeauCibleId=S.nightSels[stepIdx][0]??null;
+  if(role&&role.id==='enfantsauvage') S.enfantModeleId=S.nightSels[stepIdx][0]??null;
+
+  // Voyante : révéler rôle
+  if(role&&role.id==='voyante'){
+    const hkSel=S.nightSels[stepIdx];
+    if(hkSel.length===1){
+      const j=S.joueurs[hkSel[0]];
+      const rid=j.roleId; const rd=rid?getRDef(rid):null;
+      let affichage,couleurCamp;
+      if(S.hackMode==='categorie'){
+        const isInfCat=rd&&rd.camp==='inf';
+        if(isInfCat){affichage='Loup-Garou';couleurCamp='inf';}
+        else{affichage='Villageois';couleurCamp='chr';}
+      } else {
+        const isInfDisp=rd&&rd.camp==='inf';
+        let nomRole=rd?rd.nom:'Villageois';
+        if(rid==='loups') nomRole='Loup-Garou';
+        affichage=nomRole;
+        couleurCamp=isInfDisp?'inf':'chr';
+      }
+      S.hackReveal={nom:j.nom,affichage,couleurCamp};
+      const hackBtn=document.getElementById('hackOpenBtn');
+      if(hackBtn){
+        const c=couleurCamp;
+        const color=c==='inf'?'#C43030':'#6FA8DC';
+        hackBtn.style.display='block';
+        hackBtn.style.borderColor=color;
+        hackBtn.setAttribute('data-nom',j.nom);
+        hackBtn.setAttribute('data-aff',affichage);
+        hackBtn.setAttribute('data-camp',c);
+        hackBtn.querySelector('.hob-name').textContent=j.nom;
+        hackBtn.querySelector('.hob-name').style.color=color;
+        hackBtn.querySelector('.hob-sub').style.color=color;
+      }
+    } else {
+      S.hackReveal=null;
+      const hackBtn=document.getElementById('hackOpenBtn');
+      if(hackBtn) hackBtn.style.display='none';
+    }
+  }
+}
+
+function elimPetiteFille(){
+  const pf=S.joueurs.find(j=>j.roleId==='petitefille'&&!j.elimine);
+  if(!pf) return;
+  const seq=getNightSeq();
+  const loupsStep=seq.findIndex(r=>r.id==='loups');
+  if(loupsStep===-1) return;
+  S.nightSels[loupsStep]=[pf.id];
+  renderContent();
+}
+function useSorciereSauv(){
+  if(!S.sorciereSauvDone){
+    S.sorciereSauv=true; S.sorciereSauvDone=true;
+    S.nightElimId=null; S._noElim=true;
+    renderContent();
+  }
+}
+function useSorciereMort(){
+  if(!S.sorciereMortDone){S.sorciereMort=true; S.sorciereMortDone=true; renderContent();}
+}
+function setSorciereMortCible(id){
+  S.sorciereMortCibleId=id;
+  renderContent();
+}
+
+function buildNightLog(upToStep){
+  const seq=getNightSeq();
+  const entries=[];
+  for(let i=0;i<upToStep;i++){
+    const r=seq[i]; if(!r) continue;
+    const sel=(S.nightSels[i]||[]).map(id=>S.joueurs[id]?jNom(S.joueurs[id]):'?');
+    if(!sel.length) continue;
+    entries.push(`<div class="nl-item${r.camp==='inf'?' inf':''}"><span class="nl-role">${r.nom}</span><span>${sel.join(', ')}</span></div>`);
+  }
+  if(!entries.length) return '';
+  return `<div class="night-log"><div class="nl-title">Désignations cette nuit</div>${entries.join('')}</div>`;
+}
+
+// ============================================================
+// BILAN NUIT
+// ============================================================
+function renderBilan(area){
+  const seq=getNightSeq();
+  const logItems=seq.map((r,i)=>{
+    const sel=(S.nightSels[i]||[]).map(id=>S.joueurs[id]?jNom(S.joueurs[id]):'?');
+    return `<div class="nl-item${r.camp==='inf'?' inf':''}"><span class="nl-role">${r.nom}</span><span>${sel.length?sel.join(', '):'—'}</span></div>`;
+  }).join('');
+
+  // Déterminer la cible par défaut
+  const loupsStep=seq.findIndex(r=>r.id==='loups');
+  const loupsSel=loupsStep!==-1?(S.nightSels[loupsStep]||[]):[];
+  const loupsCibleId=loupsSel.length?loupsSel[0]:null;
+  const salvStep=seq.findIndex(r=>r.id==='salvateur');
+  const salvSel=salvStep!==-1?(S.nightSels[salvStep]||[]):[];
+  const protegeId=salvSel.length?salvSel[0]:null;
+  const sorciereSauve=S.sorciereSauv;
+
+  // Vérifier si la cible est l'Ancien (règle des 2 désignations)
+  const ancienJ=S.joueurs.find(j=>j.roleId==='ancien'&&!j.elimine);
+  const cibleEstAncien=ancienJ!=null&&loupsCibleId===ancienJ.id;
+  const ancienPremiereCible=cibleEstAncien&&!S.ancienDesigne;
+
+  // Pré-sélectionner si pas protégé et pas encore choisi manuellement
+  if(S.nightElimId===null&&!S._noElim&&loupsCibleId!==null){
+    if(loupsCibleId!==protegeId&&!sorciereSauve){
+      if(ancienPremiereCible){
+        S._noElim=true; // 1re désignation de l'Ancien : personne ne meurt
+      } else {
+        S.nightElimId=loupsCibleId;
+      }
+    } else {
+      S._noElim=true; // protégé : personne par défaut
+    }
+  }
+
+  const loupsCibleEstProtege=protegeId!==null&&loupsCibleId===protegeId;
+  const protegeNote=protegeId?`<div class="info-box vert" style="margin-bottom:10px"><div class="info-box-title">Protégé·e par le Salvateur</div><p><strong>${S.joueurs[protegeId]?.nom}</strong> est protégé·e cette nuit.${loupsCibleEstProtege?' Les Loups-Garous l\'avaient désigné·e, mais la protection annule l\'attaque.':''}</p></div>`:'';
+  const sorciereNote=sorciereSauve&&loupsCibleId!==null?`<div class="info-box violet" style="margin-bottom:10px"><div class="info-box-title">Sorcière : potion de vie</div><p><strong>${S.joueurs[loupsCibleId]?.nom}</strong> a été sauvé·e par la Sorcière.</p></div>`:'';
+  const ancienNote=ancienPremiereCible?`<div class="info-box or" style="margin-bottom:10px"><div class="info-box-title">Ancien : première attaque</div><p><strong>${ancienJ.nom}</strong> a été attaqué une première fois. Il faudra le désigner <strong>une deuxième nuit</strong> pour l'achever. Cette nuit, personne ne meurt.</p></div>`:
+    (cibleEstAncien&&S.ancienDesigne)?`<div class="info-box rouge" style="margin-bottom:10px"><div class="info-box-title">Ancien : deuxième attaque</div><p><strong>${ancienJ.nom}</strong> a déjà été attaqué une fois — il peut maintenant mourir.</p></div>`:'';
+
+  const alive=getAlive();
+  const elimBtns=['<div class="end-pbtn'+(S._noElim&&S.nightElimId===null?' sel':'')+'" onclick="selectElim(-1)">Personne</div>',
+    ...alive.map(j=>`<div class="end-pbtn${S.nightElimId===j.id?' sel':''}" onclick="selectElim(${j.id})">${jNom(j)}</div>`)
+  ].join('');
+
+  const mortBox=S.sorciereMort&&S.sorciereMortCibleId!==null?`<div class="info-box rouge" style="margin-bottom:10px"><div class="info-box-title">Sorcière : potion de mort</div><p><strong>${S.joueurs[S.sorciereMortCibleId]?.nom}</strong> a été empoisonné·e par la Sorcière.</p></div>`:'';
+  const lbStep=seq.findIndex(r=>r.id==='loupblanc');
+  const lbSel=lbStep!==-1?(S.nightSels[lbStep]||[]):[];
+  const lbCibleId=lbSel.length?lbSel[0]:null;
+  const lbBox=lbCibleId!=null?`<div class="info-box rouge" style="margin-bottom:10px"><div class="info-box-title">Loup Blanc</div><p><strong>${S.joueurs[lbCibleId]?.nom}</strong> a été dévoré·e par le Loup Blanc.</p></div>`:'';
+
+  area.innerHTML=`<div class="pc">
+    <div class="eyebrow">Fin de nuit — Tour ${S.tour}</div>
+    <div class="ptitle rouge">Bilan nocturne</div>
+    <div class="pdesc">Récapitulatif des actions. Confirmez la victime avant de passer au jour.</div>
+    <div class="night-log" style="margin-bottom:16px"><div class="nl-title">Désignations de la nuit</div>${logItems||'<div class="nl-item"><span class="nl-role">Aucune action.</span><span></span></div>'}</div>
+    ${protegeNote}${ancienNote}${sorciereNote}${mortBox}${lbBox}
+    <div class="end-night-box">
+      <div class="end-title">Qui meurt cette nuit ?</div>
+      <div class="end-desc">La sélection est pré-remplie selon les désignations. Modifiez si besoin (protection, potions…). Le Loup Blanc et la potion de mort s'ajoutent automatiquement.</div>
+      <div class="end-players" id="endPlayers">${elimBtns}</div>
+      <div class="end-actions">
+        <button class="btn-confirm" onclick="confirmBilan()">Confirmer et passer au jour →</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function selectElim(id){
+  if(id===-1){S.nightElimId=null;S._noElim=true;}
+  else{S.nightElimId=id;S._noElim=false;}
+  document.querySelectorAll('.end-pbtn').forEach(el=>{
+    const onclick=el.getAttribute('onclick');
+    const isNone=onclick==='selectElim(-1)';
+    const jidMatch=onclick.match(/selectElim\((\d+)\)/);
+    const jid=jidMatch?parseInt(jidMatch[1]):null;
+    el.classList.toggle('sel',(isNone&&S._noElim)||(jid!==null&&jid===S.nightElimId));
+  });
+}
+
+function confirmBilan(){
+  let elimId=S.nightElimId;
+  const ov=document.getElementById('nightOverlay');
+  document.getElementById('nightTxt').textContent='Le jour se lève…';
+  ov.classList.add('active');
+  setTimeout(()=>{
+    const seq=getNightSeq();
+    const loupsStep=seq.findIndex(r=>r.id==='loups');
+    const loupsSel=loupsStep!==-1?(S.nightSels[loupsStep]||[]):[];
+    const ancienJ=S.joueurs.find(j=>j.roleId==='ancien'&&!j.elimine);
+    if(ancienJ&&loupsSel.includes(ancienJ.id)&&!S.ancienDesigne){
+      S.ancienDesigne=true;
+      if(elimId===ancienJ.id) elimId=null; // annuler même si le MJ l'avait sélectionné
+    }
+
+    // Joueur de Flûte : fusionner les nouveaux charmes dans la liste permanente
+    const fluteStep=seq.findIndex(r=>r.id==='flute');
+    if(fluteStep!==-1&&(S.nightSels[fluteStep]||[]).length>0){
+      S.nightSels[fluteStep].forEach(id=>{ if(!S.charmedIds.includes(id)) S.charmedIds.push(id); });
+    }
+
+    // Loup Blanc : cible supplémentaire
+    const lbStep=seq.findIndex(r=>r.id==='loupblanc');
+    const lbCibleId=lbStep!==-1&&(S.nightSels[lbStep]||[]).length?S.nightSels[lbStep][0]:null;
+
+    S.phase='jour';
+    S.nightSels={}; S.nightElimId=null; S._noElim=false;
+    const toElim=[];
+    if(elimId!==null) toElim.push(elimId);
+    if(S.sorciereMort&&S.sorciereMortCibleId!==null&&!toElim.includes(S.sorciereMortCibleId)) toElim.push(S.sorciereMortCibleId);
+    if(lbCibleId!=null&&!toElim.includes(lbCibleId)) toElim.push(lbCibleId);
+    let capLost=false;
+    toElim.forEach(eid=>{
+      if(S.joueurs[eid].elimine) return;
+      if(handleDeath(eid)) capLost=true;
+    });
+    renderContent(); renderPlayers(); checkVictory();
+    if(capLost&&S.phase!=='victoire') setTimeout(()=>openCapitaineModal(true),500);
+    setTimeout(()=>ov.classList.remove('active'),400);
+  },800);
+}
+
+// ============================================================
+// PHASE JOUR
+// ============================================================
+function renderJour(area){ try {
+  const rappels=[];
+
+  try {
+    // Corbeau : vote public
+    if(S.corbeauCibleId!=null&&S.corbeauCibleId>=0){
+      const j=S.joueurs[S.corbeauCibleId];
+      if(j&&!j.elimine) rappels.push(`<div class="jr-item"><strong>${jNom(j)}</strong> a été marqué·e par le Corbeau — <strong>2 voix</strong> automatiques contre lui/elle aujourd'hui.</div>`);
+    }
+    // Idiot du Village déjà épargné : rappel qu'il ne vote plus
+    if(S.idiotSpared&&S.idiotId!=null){
+      const j=S.joueurs[S.idiotId];
+      if(j&&!j.elimine) rappels.push(`<div class="jr-item"><strong>${jNom(j)}</strong> (Idiot du Village) a perdu le droit de voter.</div>`);
+    }
+  } catch(e){ console.warn('Rappels jour:', e); }
+  // Ange
+  if(S.rolesActifs.has('ange')&&!S.angeFirst){
+    rappels.push(`<div class="jr-item warn">⚠️ Si l'Ange est éliminé lors de ce vote, il gagne seul.</div>`);
+  }
+  if(S.boucExcludedIds.length){
+    const noms=S.boucExcludedIds.map(id=>S.joueurs[id]?.nom||'?').join(', ');
+    rappels.push(`<div class="jr-item warn">⚠️ Bouc Émissaire : <strong>${noms}</strong> ne peuvent pas voter aujourd'hui.</div>`);
+  }
+
+  const rappelHTML=rappels.length?`<div class="jour-rappels"><div class="jr-title">Rappels de début de journée</div>${rappels.join('')}</div>`:'';
+
+  area.innerHTML=`<div class="pc">
+    <div class="eyebrow">Phase de Jour — Tour ${S.tour}</div>
+    <div class="ptitle or">Le jour se lève.</div>
+    <div class="pdesc">Annoncez les événements de la nuit, puis laissez le débat s'engager.</div>
+    ${rappelHTML}
+    <div class="vote-section">
+      <div class="vote-title">Vote du village</div>
+      <div class="vote-desc">Utilisez + et − pour ajuster les votes de chaque joueur. Le Capitaine départage les égalités.</div>
+      <div class="vote-leader" id="voteLeader">Aucun vote pour l'instant.</div>
+      <div class="vote-list" id="voteList"></div>
+      <div class="vote-actions">
+        <button class="vbtn reset" onclick="resetVotes()">Réinitialiser</button>
+        <button class="vbtn elim" onclick="elimLeader()">Éliminer le joueur en tête →</button>
+      </div>
+    </div>
+  </div>`;
+
+  // Pré-charger le vote du Corbeau (2 voix)
+  try {
+    if(S.corbeauCibleId!=null&&S.corbeauCibleId>=0){
+      const j=S.joueurs[S.corbeauCibleId];
+      if(j&&!j.elimine) j.votes=(j.votes||0)+2;
+    }
+  } catch(e){ console.warn('Prevote corbeau:', e); }
+  renderVoteList();
+  } catch(e){ console.error('renderJour:', e); area.innerHTML='<div style="padding:40px;color:var(--rouge2);font-family:Georgia,serif;"><h2>Erreur d\'affichage</h2><p style="margin-top:12px;color:var(--creme2);font-size:.9rem">'+e.message+'</p><button onclick="S.phase=\'jour\';renderContent();" style="margin-top:20px;padding:10px 20px;border:1px solid var(--violet);border-radius:6px;background:transparent;color:var(--violet3);cursor:pointer;">Réessayer</button></div>'; }
+}
+
+function renderVoteList(){
+  const list=document.getElementById('voteList'); if(!list) return;
+  const alive=getAlive().filter(j=>!S.boucExcludedIds.includes(j.id));
+  list.innerHTML='';
+  alive.forEach(j=>{
+    const isCorbeau=j.id===S.corbeauCibleId;
+    const div=document.createElement('div');
+    div.className='vplayer'+(j.votes>0?' hv':'');
+    div.innerHTML=`<span class="vpname">${jNom(j)}${isCorbeau?' 🐦‍⬛':''}</span><span class="vcount">${j.votes||0}</span>`;
+    div.addEventListener('click',()=>{S.joueurs[j.id].votes=(S.joueurs[j.id].votes||0)+1;renderVoteList();updateVoteLeader();renderPlayers();});
+    list.appendChild(div);
+  });
+  updateVoteLeader();
+}
+
+function updateVoteLeader(){
+  const ldr=document.getElementById('voteLeader'); if(!ldr) return;
+  const alive=getAlive().filter(j=>j.votes>0);
+  if(!alive.length){ldr.innerHTML='Aucun vote pour l\'instant.';return;}
+  const max=Math.max(...alive.map(j=>j.votes));
+  const leaders=alive.filter(j=>j.votes===max);
+  ldr.innerHTML=leaders.length===1?`En tête : <strong>${leaders[0].nom}</strong> — ${max} vote${max>1?'s':''}.`:
+    `Égalité : <strong>${leaders.map(j=>j.nom).join(' / ')}</strong> — voix du Capitaine départage, ou Bouc Émissaire.`;
+}
+
+function resetVotes(){
+  S.joueurs.forEach(j=>j.votes=0);
+  if(S.corbeauCibleId!==null){const j=S.joueurs[S.corbeauCibleId];if(j&&!j.elimine)j.votes=(j.votes||0)+2;}
+  renderVoteList(); updateVoteLeader(); renderPlayers();
+}
+
+function elimLeader(){
+  const alive=getAlive().filter(j=>j.votes>0);
+  if(!alive.length) return;
+  const max=Math.max(...alive.map(j=>j.votes));
+  let leaders=alive.filter(j=>j.votes===max);
+  if(leaders.length===1){
+    const target=leaders[0];
+    // Idiot du Village : épargné une fois, perd définitivement le droit de vote
+    if(target.roleId==='idiot'&&!S.idiotSpared){
+      S.idiotSpared=true; S.idiotId=target.id;
+      target.votes=0;
+      alert(`🎭 ${target.nom} révèle qu'il/elle est l'Idiot du Village ! Il/elle est épargné·e mais perd définitivement le droit de vote.`);
+      resetVotes();
+      return;
+    }
+    const estPremierVote=!S.angeFirst;
+    S.angeFirst=true;
+    const angeJ=S.joueurs.find(j=>j.roleId==='ange'&&!j.elimine);
+    if(estPremierVote&&angeJ&&target.id===angeJ.id){
+      elimJ(angeJ.id);
+      S.victoryType='ange'; S.phase='victoire';
+      renderContent(); return;
+    }
+    elimJ(target.id);
+    if(S.phase!=='victoire') transitionToNight();
+  } else {
+    const boucJ=getAlive().find(j=>j.roleId==='boucemissaire');
+    if(boucJ){
+      elimJ(boucJ.id);
+      if(S.phase!=='victoire') openBoucModal();
+    } else {
+      alert('Égalité ! La voix du Capitaine départage. Résolvez manuellement puis ✕ pour éliminer.');
+    }
+  }
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function transitionToNight(){
+  const ov=document.getElementById('nightOverlay');
+  document.getElementById('nightTxt').textContent='La nuit tombe…';
+  ov.classList.add('active');
+  S.joueurs.forEach(j=>j.votes=0);
+  // Sauvegarder les cibles avant reset (exclues le tour suivant)
+  S.salvateurPrevCibleId=S.salvateurCibleId;
+  S.corbeauPrevCibleId=S.corbeauCibleId;
+  S.salvateurCibleId=null; S.corbeauCibleId=null;
+  // Réinitialiser les flags de CETTE nuit pour la Sorcière (les Done persistent)
+  S.sorciereSauv=false; S.sorciereMort=false; S.sorciereMortCibleId=null;
+  // Promotion du bannissement de vote du Bouc Émissaire (pending → actif pour demain)
+  S.boucExcludedIds=S.boucExcludedIdsPending;
+  S.boucExcludedIdsPending=[];
+  setTimeout(()=>{
+    S.tour++; S.phase='nuit'; S.stepNuit=0;
+    S.nightSels={}; S.nightElimId=null; S._noElim=false;
+    renderContent(); renderPlayers();
+    setTimeout(()=>ov.classList.remove('active'),400);
+  },800);
+}
+
+function nextStep(){
+  if(S.phase==='nuit'){
+    const seq=getNightSeq();
+    if(isDecouverteNuit1()){
+      const role=seq[S.stepNuit];
+      if(!stepAttributionOk(role)){
+        const cap=roleCapacity(role.id);
+        const count=S.joueurs.filter(j=>j.roleId===role.id).length;
+        const label=cap>1?role.nom:roleDisplaySingular(role);
+        alert(`Attribuez d'abord ${label} (${count}/${cap}), ou indiquez que la carte n'a pas été distribuée, avant de continuer.`);
+        return;
+      }
+    }
+    S.stepNuit++;
+    if(S.stepNuit>=seq.length){ S.phase='bilan'; }
+    renderContent();
+  } else if(S.phase==='bilan'){
+    // confirmBilan() est appelé par le bouton dans le bilan
+  } else if(S.phase==='jour'){
+    transitionToNight();
+  }
+}
+
+function prevStep(){
+  if(S.phase==='nuit'&&S.stepNuit>0){ S.stepNuit--; renderContent(); }
+  else if(S.phase==='bilan'){ S.phase='nuit'; const seq=getNightSeq(); S.stepNuit=seq.length-1; renderContent(); }
+  else if(S.phase==='jour'){ S.phase='bilan'; renderContent(); }
+}
+
+function nouvellePartie(){ location.reload(); }
+
+function setVoleurRole(val){
+  const vo=S.agentdPorteurId!=null?S.joueurs[S.agentdPorteurId]:null;
+  if(!vo||vo.elimine) return;
+  if(val==='__croyant__'){ vo.roleId=null; S.agentDoubleRole=null; }
+  else if(val){ vo.roleId=val; S.agentDoubleRole=val; }
+  setTimeout(()=>{ renderContent(); renderPlayers(); },0);
+}
+
+// ============================================================
+// VICTOIRE
+// ============================================================
+function checkVictory(){
+  const alive=getAlive();
+  const nbLoups=alive.filter(j=>j.roleId==='loups'||j.roleId==='loupblanc').length;
+  const fluteJ=alive.find(j=>j.roleId==='flute');
+  const nbVillage=alive.filter(j=>j.roleId!=='loups'&&j.roleId!=='loupblanc'&&j.roleId!=='flute').length;
+
+  function win(type){S.victoryType=type;S.phase='victoire';renderContent();}
+
+  // 1. Amoureux seuls à deux (même si l'un est loup)
+  if(S.coupleIds.length===2&&alive.length===2){
+    const c0=S.joueurs[S.coupleIds[0]],c1=S.joueurs[S.coupleIds[1]];
+    if(c0&&c1&&!c0.elimine&&!c1.elimine){win('couple');return;}
+  }
+
+  // 2. Joueur de Flûte : tous les survivants sont charmés
+  if(fluteJ&&alive.length>1&&alive.every(j=>j.id===fluteJ.id||S.charmedIds.includes(j.id))){
+    win('flute');return;
+  }
+
+  // 3. Plus de loups → Village gagne
+  if(nbLoups===0){win('village');return;}
+
+  // 4. Il ne reste qu'un seul villageois face à au moins un loup → Loups gagnent
+  // Exception : si ce villageois est l'amoureux d'un loup encore en vie, le couple peut encore gagner
+  if(nbVillage<=1&&nbLoups>=1){
+    const coupleCanStillWin=S.coupleIds.length===2&&
+      alive.some(j=>S.coupleIds.includes(j.id)&&(j.roleId==='loups'||j.roleId==='loupblanc'))&&
+      alive.some(j=>S.coupleIds.includes(j.id)&&j.roleId!=='loups'&&j.roleId!=='loupblanc');
+    if(!coupleCanStillWin){win('loups');return;}
+  }
+}
+
+function renderVictoire(area){
+  const alive=getAlive();
+  const vt=S.victoryType||'village';
+  const configs={
+    village:{
+      icon:'🏘️',bg:'linear-gradient(160deg,#0A1A3A 0%,#071020 100%)',accent:'#6FA8DC',
+      title:'Le Village a gagné !',
+      desc:'Tous les Loups-Garous ont été démasqués et éliminés. Thiercelieux peut enfin dormir en paix.'
+    },
+    loups:{
+      icon:'🐺',bg:'linear-gradient(160deg,#3A0A0A 0%,#200707 100%)',accent:'#C43030',
+      title:'Les Loups-Garous ont gagné !',
+      desc:'Les Loups-Garous ont dévoré tous leurs adversaires. Le village est tombé.'
+    },
+    couple:{
+      icon:'💕',bg:'linear-gradient(160deg,#3A0A20 0%,#200710 100%)',accent:'#E870A0',
+      title:'Les Amoureux ont gagné !',
+      desc:'Seuls survivants, les deux amoureux remportent la partie ensemble — leur lien était plus fort que tout.'
+    },
+    ange:{
+      icon:'👼',bg:'linear-gradient(160deg,#3A2A00 0%,#201800 100%)',accent:'#E8B820',
+      title:'L\'Ange a gagné !',
+      desc:'Éliminé en tout premier lors d\'un vote, l\'Ange rejoint le paradis et remporte la partie seul.'
+    },
+    flute:{
+      icon:'🎶',bg:'linear-gradient(160deg,#2A0A3A 0%,#150720 100%)',accent:'#B37BE8',
+      title:'Le Joueur de Flûte a gagné !',
+      desc:'Tous les survivants dansent sous son charme, loups y compris. Plus personne ne peut s\'opposer à lui.'
+    },
+  };
+  const cfg=configs[vt]||configs.village;
+  area.style.background='';
+  area.innerHTML=`<div class="victory" style="background:${cfg.bg};margin:-24px -32px;padding:40px 32px;min-height:calc(100vh - 48px);">
+    <div class="v-icon" style="font-size:3.5rem;margin-bottom:20px;">${cfg.icon}</div>
+    <div class="v-title" style="color:${cfg.accent};font-size:clamp(1.6rem,4vw,2.4rem);margin-bottom:14px;">${cfg.title}</div>
+    <div class="v-desc" style="color:#ddd;max-width:440px;line-height:1.8;">
+      ${cfg.desc}<br><br>
+      ${alive.length?`Survivants : <strong style="color:${cfg.accent}">${alive.map(j=>j.nom).join(', ')}</strong>`:'Plus aucun survivant.'}<br>
+      <em style="font-size:.78rem;color:#888;">Partie terminée au tour ${S.tour}.</em>
+    </div>
+    <button class="btn-restart" style="margin-top:28px;border-color:${cfg.accent};color:${cfg.accent};cursor:pointer;" onclick="nouvellePartie()">Nouvelle partie</button>
+  </div>`;
+}
+</script>
+<script src="qrcode.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getFirestore, doc, setDoc, serverTimestamp, collection, onSnapshot, orderBy, query } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { firebaseConfig } from "./firebase-config.js";
+
+const fbApp = initializeApp(firebaseConfig);
+const db = getFirestore(fbApp);
+
+let unsubReg = null;
+let regDocs = []; // groupes inscrits, dans l'ordre d'inscription : [{names:[...]}]
+
+// Sans caractères ambigus (0/O, 1/I) pour rester lisible à l'oral.
+function genCode(){
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let c = '';
+  for(let i=0;i<4;i++) c += chars[Math.floor(Math.random()*chars.length)];
+  return c;
+}
+
+function inscriptionUrl(code){
+  return `${location.origin}${location.pathname.replace(/[^/]+$/,'')}inscription.html?code=${code}`;
+}
+
+function renderQr(code){
+  const qr = qrcode(0, 'M'); // typeNumber 0 = taille détectée automatiquement
+  qr.addData(inscriptionUrl(code));
+  qr.make();
+  document.getElementById('qrHolder').innerHTML = qr.createSvgTag({cellSize:4, margin:2});
+}
+
+function watchRegistrations(code){
+  if(unsubReg) unsubReg();
+  const q = query(collection(db,'games',code,'registrations'), orderBy('createdAt','asc'));
+  unsubReg = onSnapshot(q, snap => {
+    regDocs = snap.docs.map(d=>d.data());
+    const totalNames = regDocs.reduce((n,r)=>n+(r.names?.length||0),0);
+    document.getElementById('regCountText').textContent =
+      `${totalNames} inscrit${totalNames>1?'s':''} (${regDocs.length} groupe${regDocs.length>1?'s':''})`;
+    document.getElementById('importBtn').disabled = totalNames===0;
+  }, () => {
+    document.getElementById('regCountText').textContent = 'Erreur de synchronisation.';
+  });
+}
+
+window.creerInscription = async function(){
+  if(S.inscriptionCode) return; // déjà créé pour cette session
+  const btn = document.getElementById('creerInscriptionBtn');
+  btn.disabled = true; btn.textContent = 'Création…';
+  try{
+    const code = genCode();
+    await setDoc(doc(db,'games',code), { createdAt: serverTimestamp() });
+    S.inscriptionCode = code;
+    document.getElementById('inscriptionInit').classList.add('hidden');
+    document.getElementById('inscriptionActive').classList.remove('hidden');
+    document.getElementById('codeText').textContent = code;
+    renderQr(code);
+    watchRegistrations(code);
+  }catch(e){
+    btn.disabled = false; btn.textContent = "📋 Créer un lien d'inscription";
+    alert("Impossible de créer le lien d'inscription. Vérifiez la connexion et la configuration Firebase (voir firebase-config.js).");
+  }
+};
+
+window.importerInscrits = function(){
+  const names = regDocs.flatMap(r=>r.names||[]);
+  if(!names.length) return;
+  const max = parseInt(document.getElementById('nbJ').max)||25;
+  if(names.length > max){
+    alert(`Il y a ${names.length} inscrits, mais la partie est limitée à ${max} joueurs. Seuls les ${max} premiers seront importés.`);
+  }
+  const finalNames = names.slice(0,max);
+  S.noms = {};
+  finalNames.forEach((n,i)=>{ S.noms[i]=n; });
+  S.nbJ = finalNames.length;
+  document.getElementById('nbJ').value = S.nbJ;
+  updatePreselection();
+  updateRatio();
+  buildRoleGrid();
+  alert(`${finalNames.length} joueur${finalNames.length>1?'s':''} importé${finalNames.length>1?'s':''} : ${finalNames.join(', ')}`);
+};
+</script>
+</body>
+</html>
