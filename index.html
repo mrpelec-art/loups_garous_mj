@@ -499,17 +499,17 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-se
   </div>
 </div>
 
-<!-- Modal Partie liée (deux villages) -->
+<!-- Modal Partie liée (plusieurs villages) -->
 <div class="modal-bg hidden" id="duoModal">
   <div class="modal" style="max-width:400px;">
-    <h3>🔗 Lier deux villages</h3>
-    <p style="font-size:.8rem;color:var(--creme2);margin-bottom:14px;line-height:1.5;">Reliez votre partie à celle d'un autre MJ pour pouvoir transférer des joueurs d'un village à l'autre en cours de jeu.</p>
+    <h3>🔗 Lier des villages</h3>
+    <p style="font-size:.8rem;color:var(--creme2);margin-bottom:14px;line-height:1.5;">Reliez votre partie à celle d'un ou plusieurs autres MJ (jusqu'à 6 villages) pour pouvoir transférer des joueurs d'un village à l'autre en cours de jeu.</p>
     <div id="duoCreateBox">
       <button class="btn-sec" style="margin-bottom:10px;" onclick="duoCreate()" id="duoCreateBtn">Créer la liaison (je suis le Village A)</button>
     </div>
     <div style="text-align:center;font-size:.7rem;color:var(--gris2);margin:10px 0;text-transform:uppercase;letter-spacing:.1em;">— ou —</div>
     <div id="duoJoinBox">
-      <label class="field-label">Code reçu de l'autre MJ</label>
+      <label class="field-label">Code reçu d'un autre MJ</label>
       <div style="display:flex;gap:8px;">
         <input type="text" class="assign-nom" id="duoJoinInput" maxlength="4" placeholder="Ex : A7K2" style="text-transform:uppercase;font-family:Georgia,serif;font-size:1rem;letter-spacing:.1em;">
         <button class="modal-btn ok" style="flex:0 0 auto;padding:8px 16px;" onclick="duoJoin()">Rejoindre</button>
@@ -525,8 +525,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-se
 <!-- Modal envoi transfert -->
 <div class="modal-bg hidden" id="duoSendModal">
   <div class="modal">
-    <h3>↗ Transférer vers l'autre village</h3>
+    <h3>↗ Transférer vers un autre village</h3>
     <p style="font-size:.8rem;color:var(--creme2);margin-bottom:14px;line-height:1.5;" id="duoSendDesc"></p>
+    <div id="duoSendDestBox" class="hidden" style="margin-bottom:14px;">
+      <label class="field-label">Village de destination</label>
+      <select class="modal-sel" id="duoSendDestSel"></select>
+    </div>
     <div class="modal-actions">
       <button class="modal-btn cancel" style="flex:1" onclick="closeDuoSendModal()">Annuler</button>
       <button class="modal-btn ok" style="flex:1" onclick="confirmDuoSend()">Confirmer le transfert</button>
@@ -654,6 +658,10 @@ function getRDef(id){return ALL_ROLES.find(r=>r.id===id)||null;}
 function jNom(j){return j.nom+(S.coupleIds.includes(j.id)&&!j.elimine?' 💕':'');}
 function campClass(camp){return camp==='inf'?'inf':camp==='neu'?'neu':camp==='bon'?'bon':'chr';}
 
+// Étiquettes disponibles pour une partie liée à plusieurs villages (jusqu'à 6).
+// var (pas const) : doit rester accessible depuis le script Firebase (type="module", portée séparée).
+var DUO_VILLAGE_LABELS=['A','B','C','D','E','F'];
+
 // ============================================================
 // STATE
 // ============================================================
@@ -716,7 +724,7 @@ let S = {
   duoCode: null,             // code Firestore reliant les deux villages
   duoVillage: null,          // 'A' | 'B' — identité de CE village dans la liaison
   duoLinked: false,          // liaison active (code obtenu, écoute en cours)
-  duoOtherConnected: false,  // l'autre village a-t-il rejoint le code ?
+  duoVillages: {},           // {A:true,B:true,...} labels actuellement reliés à ce code
   duoSendTargetId: null,     // joueur en attente de confirmation d'envoi
   duoPendingImport: null,    // {id,fromVillage,playerName,roleId} transfert entrant en attente d'accueil
   duoQueuedImports: [],      // transferts reçus avant même le démarrage de CETTE partie (traités une fois lancée)
@@ -1287,6 +1295,11 @@ function confirmCapitaine(){
 // ============================================================
 // PARTIE LIÉE — DEUX VILLAGES
 // ============================================================
+// Villages actuellement reliés, hors le nôtre.
+function duoOtherVillages(){
+  return Object.keys(S.duoVillages||{}).filter(l=>l!==S.duoVillage).sort();
+}
+
 function renderDuoBar(){
   const bars=document.querySelectorAll('.duoBarSlot');
   if(!bars.length) return;
@@ -1294,9 +1307,11 @@ function renderDuoBar(){
   if(!S.duoLinked){
     html=`<button onclick="openDuoModal()" style="width:100%;padding:7px;border-radius:6px;border:1px dashed var(--gris2);background:transparent;color:var(--gris2);font-size:.7rem;cursor:pointer;-webkit-appearance:none;">🔗 Lier à un autre village</button>`;
   } else {
-    const otherLabel=S.duoVillage==='A'?'B':'A';
-    const color=S.duoOtherConnected?'var(--vert2)':'var(--or)';
-    const txt=S.duoOtherConnected?`Village ${otherLabel} connecté`:`En attente du Village ${otherLabel}…`;
+    const others=duoOtherVillages();
+    const color=others.length?'var(--vert2)':'var(--or)';
+    const txt=others.length
+      ? `${others.length} village${others.length>1?'s':''} lié${others.length>1?'s':''} (${others.join(', ')})`
+      : 'en attente d\'un autre village…';
     const queueNote=(!S.gameStarted&&S.duoQueuedImports.length)
       ?`<div style="margin-top:6px;font-size:.64rem;color:var(--or2);">⏳ ${S.duoQueuedImports.length} joueur${S.duoQueuedImports.length>1?'s':''} en attente — accueil dès le lancement de la partie.</div>`:'';
     html=`<div onclick="openDuoModal()" style="cursor:pointer;font-size:.66rem;color:${color};display:flex;align-items:center;gap:6px;">
@@ -1322,10 +1337,16 @@ function updateDuoModalView(){
   if(S.duoLinked){
     createBox.classList.add('hidden'); joinBox.classList.add('hidden');
     statusBox.classList.remove('hidden');
-    const otherLabel=S.duoVillage==='A'?'B':'A';
-    statusBox.innerHTML = S.duoVillage==='A'
-      ? `<div class="info-box violet"><div class="info-box-title">Code à partager avec l'autre MJ</div><p style="font-family:Georgia,serif;font-size:1.5rem;color:var(--or2);letter-spacing:.15em;">${S.duoCode}</p></div><p style="font-size:.75rem;color:var(--creme2);">${S.duoOtherConnected?`✓ Village ${otherLabel} connecté.`:`En attente que le Village ${otherLabel} entre ce code…`}</p>`
-      : `<div class="info-box vert"><p>✓ Relié au Village A (code ${S.duoCode}).</p></div>`;
+    const labels=Object.keys(S.duoVillages||{}).sort();
+    const full=labels.length>=DUO_VILLAGE_LABELS.length;
+    const chips=labels.map(l=>{
+      const isMe=l===S.duoVillage;
+      return `<span style="display:inline-block;margin:2px 6px 2px 0;padding:3px 10px;border-radius:12px;font-size:.72rem;background:${isMe?'rgba(200,150,12,.2)':'rgba(46,139,69,.15)'};color:${isMe?'var(--or2)':'var(--vert2)'};">Village ${l}${isMe?' (vous)':''}</span>`;
+    }).join('');
+    statusBox.innerHTML = `<div class="info-box violet"><div class="info-box-title">Code de la liaison</div><p style="font-family:Georgia,serif;font-size:1.5rem;color:var(--or2);letter-spacing:.15em;">${S.duoCode}</p></div>
+      <p style="font-size:.75rem;color:var(--creme2);margin-bottom:8px;">Villages reliés (${labels.length}/${DUO_VILLAGE_LABELS.length}) :</p>
+      <div>${chips}</div>
+      ${full?'<p style="font-size:.7rem;color:var(--gris2);margin-top:8px;">Nombre maximum de villages atteint.</p>':`<p style="font-size:.7rem;color:var(--gris2);margin-top:8px;">Partagez le code ci-dessus avec d'autres MJ pour qu'ils rejoignent.</p>`}`;
   } else {
     createBox.classList.remove('hidden'); joinBox.classList.remove('hidden'); statusBox.classList.add('hidden');
   }
@@ -1334,10 +1355,20 @@ function updateDuoModalView(){
 function openDuoSendModal(id){
   const j=S.joueurs[id];
   if(!j||j.elimine) return;
+  const others=duoOtherVillages();
+  if(!others.length){ alert("Aucun autre village n'est encore relié."); return; }
   S.duoSendTargetId=id;
-  const otherVillage=S.duoVillage==='A'?'B':'A';
   const rd=j.roleId?getRDef(j.roleId):null;
-  document.getElementById('duoSendDesc').textContent=`${j.nom} (${rd?rd.nom:'Villageois'}) va quitter ce village pour rejoindre le Village ${otherVillage}. Il/elle ne pourra plus jouer ici.`;
+  const destBox=document.getElementById('duoSendDestBox');
+  if(others.length>1){
+    destBox.classList.remove('hidden');
+    const sel=document.getElementById('duoSendDestSel');
+    sel.innerHTML=others.map(l=>`<option value="${l}">Village ${l}</option>`).join('');
+    document.getElementById('duoSendDesc').textContent=`${j.nom} (${rd?rd.nom:'Villageois'}) va quitter ce village. Choisissez sa destination :`;
+  } else {
+    destBox.classList.add('hidden');
+    document.getElementById('duoSendDesc').textContent=`${j.nom} (${rd?rd.nom:'Villageois'}) va quitter ce village pour rejoindre le Village ${others[0]}. Il/elle ne pourra plus jouer ici.`;
+  }
   document.getElementById('duoSendModal').classList.remove('hidden');
 }
 function closeDuoSendModal(){
@@ -1347,10 +1378,14 @@ function closeDuoSendModal(){
 function confirmDuoSend(){
   const id=S.duoSendTargetId;
   const j=id!=null?S.joueurs[id]:null;
+  const destBox=document.getElementById('duoSendDestBox');
+  const others=duoOtherVillages();
+  const otherVillage=(!destBox.classList.contains('hidden'))
+    ? document.getElementById('duoSendDestSel').value
+    : others[0];
   document.getElementById('duoSendModal').classList.add('hidden');
   S.duoSendTargetId=null;
-  if(!j||j.elimine) return;
-  const otherVillage=S.duoVillage==='A'?'B':'A';
+  if(!j||j.elimine||!otherVillage) return;
   const roleId=j.roleId, nom=j.nom;
   j.elimine=true; j.transferredOut=true; j.duoOtherVillage=otherVillage; j.votes=0;
   const wasCap=S.sageId===id;
@@ -2644,9 +2679,9 @@ function watchDuoDoc(code){
   unsubDuoDoc = onSnapshot(doc(db,'duo',code), snap=>{
     if(!snap.exists()) return;
     const data = snap.data();
-    S.duoOtherConnected = S.duoVillage==='A' ? !!data.villageBReady : !!data.villageAReady;
+    S.duoVillages = data.villages || {};
     if(typeof updateDuoModalView==='function') updateDuoModalView();
-    renderPlayers();
+    renderDuoBar();
   }, () => {});
 }
 
@@ -2673,11 +2708,11 @@ window.duoCreate = async function(){
   btn.disabled = true; btn.textContent = 'Création…';
   try{
     const code = genCode();
-    await setDoc(doc(db,'duo',code), { createdAt: serverTimestamp(), villageAReady:true, villageBReady:false });
-    S.duoCode = code; S.duoVillage = 'A'; S.duoLinked = true; S.duoOtherConnected = false;
+    await setDoc(doc(db,'duo',code), { createdAt: serverTimestamp(), villages: { A:true } });
+    S.duoCode = code; S.duoVillage = 'A'; S.duoLinked = true; S.duoVillages = { A:true };
     watchDuoDoc(code);
     watchDuoTransfers(code,'A');
-    updateDuoModalView(); renderPlayers();
+    updateDuoModalView(); renderDuoBar();
   }catch(e){
     btn.disabled = false; btn.textContent = 'Créer la liaison (je suis le Village A)';
     alert('Impossible de créer la liaison. Vérifiez la connexion et la configuration Firebase.');
@@ -2692,11 +2727,16 @@ window.duoJoin = async function(){
   try{
     const snap = await getDoc(doc(db,'duo',code));
     if(!snap.exists()){ alert("Ce code n'existe pas."); return; }
-    await updateDoc(doc(db,'duo',code), { villageBReady:true });
-    S.duoCode = code; S.duoVillage = 'B'; S.duoLinked = true; S.duoOtherConnected = true;
+    const data = snap.data();
+    const taken = Object.keys(data.villages||{});
+    const label = DUO_VILLAGE_LABELS.find(l=>!taken.includes(l));
+    if(!label){ alert(`Ce code a déjà atteint le maximum de ${DUO_VILLAGE_LABELS.length} villages.`); return; }
+    await updateDoc(doc(db,'duo',code), { [`villages.${label}`]: true });
+    S.duoCode = code; S.duoVillage = label; S.duoLinked = true;
+    S.duoVillages = { ...data.villages, [label]:true };
     watchDuoDoc(code);
-    watchDuoTransfers(code,'B');
-    updateDuoModalView(); renderPlayers();
+    watchDuoTransfers(code,label);
+    updateDuoModalView(); renderDuoBar();
   }catch(e){
     alert('Impossible de rejoindre cette liaison. Vérifiez le code et votre connexion.');
   }

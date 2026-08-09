@@ -26,19 +26,19 @@ Le MJ peut à tout moment activer/désactiver n'importe quel rôle manuellement 
 
 L'app peut générer un QR code que les joueurs scannent pour s'inscrire eux-mêmes avant la partie (`inscription.html`), via Firebase Firestore. Cette fonctionnalité nécessite de compléter `firebase-config.js` avec les identifiants d'un projet Firebase — voir les instructions dans ce fichier. Sans configuration, le reste de l'app fonctionne normalement (attribution des noms à la main).
 
-## Partie à deux villages liés (optionnel)
+## Partie à plusieurs villages liés (optionnel)
 
-Deux MJ, sur deux appareils, peuvent lier leurs parties respectives pour transférer un joueur d'un village à l'autre en cours de jeu — utile en cas de défection ou de scission du groupe. Nécessite aussi Firebase (même projet que l'inscription).
+Jusqu'à **6 MJ**, chacun sur son propre appareil, peuvent lier leurs parties respectives (Villages A à F) pour transférer un joueur d'un village à un autre en cours de jeu — utile en cas de défection ou de scission du groupe, y compris pour un gros week-end à 3-4 tables. Nécessite aussi Firebase (même projet que l'inscription).
 
-1. Le bouton « 🔗 Lier à un autre village » est visible dès l'écran de configuration (avant même l'attribution des rôles), et reste accessible ensuite dans la colonne de gauche une fois la partie lancée — la liaison peut donc se faire à n'importe quel moment. Un des deux MJ clique dessus et choisit **Créer la liaison** → il obtient un code à 4 caractères.
-2. L'autre MJ ouvre le même panneau et **rejoint** avec ce code.
-3. Le transfert d'un joueur, lui, ne peut se faire qu'une fois les deux parties **lancées** (bouton « Commencer la partie » cliqué des deux côtés) — il faut des rôles attribués pour avoir quelque chose à transférer. Si un transfert arrive alors que le village qui le reçoit n'a pas encore démarré, il est mis en attente (indiqué sur l'écran de configuration) et proposé automatiquement dès que ce MJ démarre sa partie.
-4. Une fois les deux parties lancées et liées, un bouton ↗ apparaît sur chaque joueur en vie : cliquer dessus l'envoie vers l'autre village. Le MJ qui le reçoit voit une notification et l'accueille dans sa propre partie, avec son rôle. Si ce rôle est déjà attribué à quelqu'un dans le village d'accueil, l'app propose d'en choisir un autre (ou de le mettre Villageois de base).
+1. Le bouton « 🔗 Lier à un autre village » est visible dès l'écran de configuration (avant même l'attribution des rôles), et reste accessible ensuite dans la colonne de gauche une fois la partie lancée — la liaison peut donc se faire à n'importe quel moment. Un premier MJ clique dessus et choisit **Créer la liaison** (il devient le Village A) → il obtient un code à 4 caractères.
+2. Chaque MJ suivant ouvre le même panneau et **rejoint** avec ce code : il devient automatiquement Village B, puis C, D… (jusqu'à F). Le panneau liste en direct tous les villages déjà reliés.
+3. Le transfert d'un joueur, lui, ne peut se faire qu'une fois **sa propre partie lancée** (bouton « Commencer la partie » cliqué) — il faut des rôles attribués pour avoir quelque chose à transférer. Si un transfert arrive pour un village qui n'a pas encore démarré, il est mis en attente (indiqué sur l'écran de configuration) et proposé automatiquement dès que ce MJ démarre sa partie.
+4. Une fois lancé et lié à au moins un autre village, un bouton ↗ apparaît sur chaque joueur en vie. S'il n'y a qu'un seul autre village relié, il l'envoie directement dessus ; s'il y en a plusieurs, un menu demande de choisir la destination. Le MJ qui le reçoit voit une notification et l'accueille dans sa propre partie, avec son rôle. Si ce rôle est déjà attribué à quelqu'un dans le village d'accueil, l'app propose d'en choisir un autre (ou de le mettre Villageois de base).
 
 Limites à connaître :
 - Seul le **rôle** traverse — pas l'état de ses pouvoirs à usage limité (ex. une Sorcière arrivant dans un village où la Sorcière locale a déjà utilisé une potion pourra, dans de rares cas, hériter de cette restriction si le rôle était vacant suite à un décès).
 - Chaque village garde sa propre nuit/jour/vote — la liaison ne synchronise que les transferts, pas le déroulé de la partie.
-- Non testé en conditions réelles avec deux appareils physiques — à valider lors d'une première utilisation.
+- Non testé en conditions réelles avec plusieurs appareils physiques — à valider lors d'une première utilisation.
 
 ## Fichiers
 

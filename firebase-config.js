@@ -4,7 +4,8 @@
 //
 // Pense à vérifier que Firestore Database est activé sur le projet, et que
 // ses règles autorisent la lecture/écriture des collections "games" (QR
-// d'inscription) et "duo" (parties à deux villages liés), par exemple :
+// d'inscription) et "duo" (parties à plusieurs villages liés, jusqu'à 6 :
+// A à F), par exemple :
 //
 //     rules_version = '2';
 //     service cloud.firestore {
@@ -20,8 +21,11 @@
 //         match /duo/{code} {
 //           allow read: if true;
 //           allow create: if request.auth == null && !exists(/databases/$(database)/documents/duo/$(code));
+//           // "villages" est une map {A:true, B:true, ...} — chaque MJ qui
+//           // rejoint y ajoute sa propre lettre (villages.C, etc.), d'où le
+//           // hasOnly(['villages']) plutôt qu'une liste de champs fixes.
 //           allow update: if request.resource.data.diff(resource.data).affectedKeys()
-//                            .hasOnly(['villageAReady','villageBReady']);
+//                            .hasOnly(['villages']);
 //           match /transfers/{transferId} {
 //             allow read: if true;
 //             allow create: if request.resource.data.keys().hasAll(['fromVillage','toVillage','playerName','consumed']);
