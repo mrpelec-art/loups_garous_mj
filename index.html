@@ -321,7 +321,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-se
     <!-- Panneau 1 : joueurs & rôles -->
     <div class="spanel active" id="sp0">
       <label class="field-label">Nombre de joueurs</label>
-      <input type="number" class="nb-input" id="nbJ" min="7" max="25" value="10" oninput="onNbChange()">
+      <input type="number" class="nb-input" id="nbJ" min="7" max="30" value="10" oninput="onNbChange()">
       <div style="background:var(--noir3);border:1px solid var(--gris);border-radius:8px;padding:12px 16px;margin-bottom:16px;">
         <div class="field-label" style="margin-bottom:10px">Inscription en ligne</div>
         <div id="inscriptionInit">
@@ -490,8 +490,8 @@ const RDEFS = [
   {id:'voyante',nom:'Voyante',             camp:'chr',ordre:4, nuit1:false,recur:true, maxSel:1,altKey:null,
    instr:'La Voyante désigne un joueur dont elle veut connaître l\'identité exacte. Montrez-lui sa carte discrètement.',
    note:'Soulevez toujours plusieurs cartes pour brouiller les pistes.'},
-  {id:'ourse',nom:'Montreuse d\'Ours',     camp:'chr',ordre:5, nuit1:false,recur:true, maxSel:0,altKey:null,
-   instr:'Vérifiez si l\'un des deux voisins directs de la Montreuse d\'Ours est un Loup-Garou. Si oui, l\'ours grogne : faites-lui un signe discret (ou mimez un grognement le lendemain matin). Elle sait qu\'un voisin est suspect, mais ignore lequel.',
+  {id:'ourse',nom:'Montreur d\'Ours',     camp:'chr',ordre:5, nuit1:false,recur:true, maxSel:0,altKey:null,
+   instr:'Vérifiez si l\'un des deux voisins directs du Montreur d\'Ours est un Loup-Garou. Si oui, l\'ours grogne : faites-lui un signe discret (ou mimez un grognement le lendemain matin). Il sait qu\'un voisin est suspect, mais ignore lequel.',
    note:'Signe très discret — personne d\'autre ne doit le remarquer.'},
   {id:'salvateur', nom:'Salvateur',        camp:'chr',ordre:6, nuit1:false,recur:true, maxSel:1,altKey:null,
    instr:'Le Salvateur désigne une personne à protéger cette nuit. Ce joueur ne peut pas être dévoré par les Loups-Garous. Il ne peut pas protéger la même personne deux nuits de suite.',
@@ -511,9 +511,6 @@ const RDEFS = [
   {id:'flute',nom:'Joueur de Flûte',       camp:'neu',ordre:11,nuit1:false,recur:true, maxSel:2,altKey:null,
    instr:'Le Joueur de Flûte désigne deux joueurs qui tombent sous son charme (définitivement, cumulatif nuit après nuit). Il gagne seul dès que <strong>tous les survivants</strong> sont charmés — loups y compris.',
    note:'Il ne peut pas se charmer lui-même. Un joueur déjà charmé ne peut pas être choisi une deuxième fois.'},
-  {id:'freres',nom:'Frères / Sœurs',       camp:'chr',ordre:12,nuit1:true, recur:false,maxSel:0,altKey:null,
-   instr:'Les trois Frères et Sœurs se réveillent ensemble, se reconnaissent silencieusement, puis se rendorment.',
-   note:'Simples villageois sans pouvoir : ils ne partagent que cette certitude entre eux, une seule fois, la première nuit.'},
   {id:'idiot',    nom:'Idiot du Village',  camp:'chr',ordre:13,nuit1:false,recur:false,maxSel:0,altKey:null,
    instr:'L\'Idiot du Village ne se réveille jamais et n\'a aucun pouvoir nocturne. S\'il est éliminé par un vote de jour, son rôle est révélé : il est épargné mais perd définitivement le droit de vote.',
    note:'Rôle silencieux la nuit. Sa particularité se déclenche uniquement lors d\'un vote de jour.'},
@@ -526,6 +523,15 @@ const RDEFS = [
   {id:'petitefille',nom:'Petite Fille',    camp:'chr',ordre:16,nuit1:false,recur:true, maxSel:0,altKey:null,
    instr:'La Petite Fille peut entrouvrir les yeux pour espionner les Loups-Garous pendant leur réveil. Si un Loup-Garou la repère, il peut la dévorer immédiatement.',
    note:'Elle n\'ouvre pas grand les yeux. Restez attentif à tout mouvement suspect.'},
+  {id:'renard',   nom:'Renard',            camp:'chr',ordre:17,nuit1:false,recur:true, maxSel:1,altKey:null,
+   instr:'Le Renard désigne un joueur. Indiquez-lui si <strong>ce joueur ou l\'un de ses deux voisins directs</strong> est un Loup-Garou (sans préciser lequel). Si aucun des trois n\'est Loup-Garou, son flair le trahit : il perd définitivement ce pouvoir.',
+   note:'Le résultat porte sur le trio (cible + 2 voisins), jamais sur la cible seule.'},
+  {id:'deuxsoeurs',nom:'Deux Sœurs',       camp:'chr',ordre:18,nuit1:true, recur:false,maxSel:0,altKey:null,
+   instr:'Les deux Sœurs se réveillent ensemble, se reconnaissent silencieusement, puis se rendorment.',
+   note:'Simples villageoises sans pouvoir : elles ne partagent que cette certitude entre elles, une seule fois, la première nuit.'},
+  {id:'troisfreres',nom:'Trois Frères',    camp:'chr',ordre:19,nuit1:true, recur:false,maxSel:0,altKey:null,
+   instr:'Les trois Frères se réveillent ensemble, se reconnaissent silencieusement, puis se rendorment.',
+   note:'Simples villageois sans pouvoir : ils ne partagent que cette certitude entre eux, une seule fois, la première nuit.'},
 ];
 const RDIURNES = [
   {id:'ange',    nom:'Ange',      camp:'neu',ordre:20,
@@ -548,7 +554,8 @@ let S = {
   noms:{},  // joueurId -> nom saisi
   hackMode:'role', // 'role' | 'categorie'
   hackReveal:null, // {nom, affichage, couleurCamp}
-  rolesActifs: new Set(['ancien','voyante','sorciere','salvateur','chasseur','loups','cupidon','ange','corbeau','idiot','ourse','voleur','loupblanc','petitefille','boucemissaire','flute','enfantsauvage','freres']),
+  rolesActifs: new Set(['ancien','voyante','sorciere','salvateur','chasseur','loups','cupidon','ange','corbeau','idiot','ourse','voleur','loupblanc','petitefille','boucemissaire','flute','enfantsauvage','renard','deuxsoeurs','troisfreres']),
+  renardActif: true, // devient false pour le reste de la partie s'il se trompe une fois
   joueurs: [],          // {id,nom,elimine,votes,roleId}
   assignments: {},      // joueurId -> roleId
   sageId: null,         // joueurId du Capitaine
@@ -671,7 +678,9 @@ function updatePreselection(){
     {min:19, id:'flute'},
     {min:20, id:'enfantsauvage'},
     // 21 : 5e loup (géré via ratio)
-    {min:24, id:'freres'}, // trio : capacité 3, décalé pour ne jamais dépasser l'effectif disponible
+    {min:22, id:'renard'},
+    {min:24, id:'deuxsoeurs'},   // duo : capacité 2
+    {min:27, id:'troisfreres'},  // trio : capacité 3, décalé pour ne jamais dépasser l'effectif disponible
   ];
   S.rolesActifs=new Set();
   sequence.forEach(r=>{ if(n>=r.min) S.rolesActifs.add(r.id); });
@@ -696,7 +705,7 @@ function updateRatio(){
   const nbChr=n-nbInf;
   el.textContent=`${nbChr} Villageois + ${nbInf} Loups-Garous (+ Loup Blanc si utilisé)`;
   const box=document.getElementById('ratioBox');
-  if(box) box.style.borderColor=n<7||n>25?'var(--rouge)':'var(--gris)';
+  if(box) box.style.borderColor=n<7||n>30?'var(--rouge)':'var(--gris)';
   const infInput=document.getElementById('nbInfInput');
   if(infInput) infInput.placeholder=String(nbInf);
 }
@@ -708,15 +717,17 @@ function onNbInfChange(){
 }
 
 // Rôles qui peuvent être attribués à plusieurs joueurs (capacité > 1)
-const ROLES_MULTI=['loups','freres',''];
+const ROLES_MULTI=['loups','deuxsoeurs','troisfreres',''];
 function roleCapacity(roleId){
   if(roleId==='loups') return getNbInfTarget();
-  if(roleId==='freres') return 3;
+  if(roleId==='deuxsoeurs') return 2;
+  if(roleId==='troisfreres') return 3;
   return 1;
 }
 function roleDisplaySingular(r){
   if(r.id==='loups') return 'Loup-Garou';
-  if(r.id==='freres') return 'Frère/Sœur';
+  if(r.id==='deuxsoeurs') return 'Sœur';
+  if(r.id==='troisfreres') return 'Frère';
   return r.nom;
 }
 
@@ -1038,6 +1049,7 @@ function isRoleActive(r){
   if(r.id==='boucemissaire') return false;
   if(r.id==='chasseur') return false;
   if(r.id==='petitefille') return false; // passive pendant le tour des Loups, pas d'étape propre
+  if(r.id==='renard'&&!S.renardActif) return false; // a perdu son flair pour le reste de la partie
   // Pour les Loups : au moins un Loup en vie
   if(r.id==='loups') return S.joueurs.some(j=>(j.roleId==='loups'||j.roleId==='loupblanc')&&!j.elimine);
   // Porteur éliminé ou non attribué → skip
@@ -1240,7 +1252,7 @@ function renderNightStep(area, seq){
         msg=`<span style="color:var(--vert2)">✓ L'ours reste calme</span> (ne rien faire)`;
       }
       ctxHTML=`<div class="info-box violet" style="margin-top:12px">
-        <div class="info-box-title">Voisins de la Montreuse d'Ours (${ourseJ?ourseJ.nom:'?'})</div>
+        <div class="info-box-title">Voisins du Montreur d'Ours (${ourseJ?ourseJ.nom:'?'})</div>
         <p>Gauche : <strong>${jNom(voisins[0])}</strong> — Droite : <strong>${jNom(voisins[1])}</strong></p>
         <p style="margin-top:6px">${msg}</p>
       </div>`;
@@ -1370,13 +1382,40 @@ function renderNightStep(area, seq){
     ctxHTML=renderNightSelectorExclude(role,curSel,'',"Choisir le modèle (joueur à copier)",null,es?es.id:null);
   }
 
-  if(role.id==='freres'){
-    const freres=S.joueurs.filter(j=>j.roleId==='freres');
+  if(role.id==='deuxsoeurs'){
+    const soeurs=S.joueurs.filter(j=>j.roleId==='deuxsoeurs');
     ctxHTML=`<div class="info-box violet">
-      <div class="info-box-title">Frères et Sœurs</div>
+      <div class="info-box-title">Deux Sœurs</div>
+      <p>${soeurs.length?soeurs.map(j=>`<strong>${jNom(j)}</strong>`).join(', '):'Aucune joueuse attribuée pour l\'instant.'}</p>
+      ${soeurs.length===2?'<p style="margin-top:6px">Elles se reconnaissent et se rendorment.</p>':''}
+    </div>`;
+  }
+
+  if(role.id==='troisfreres'){
+    const freres=S.joueurs.filter(j=>j.roleId==='troisfreres');
+    ctxHTML=`<div class="info-box violet">
+      <div class="info-box-title">Trois Frères</div>
       <p>${freres.length?freres.map(j=>`<strong>${jNom(j)}</strong>`).join(', '):'Aucun joueur attribué pour l\'instant.'}</p>
       ${freres.length===3?'<p style="margin-top:6px">Ils se reconnaissent et se rendorment.</p>':''}
     </div>`;
+  }
+
+  if(role.id==='renard'){
+    const alive=getAlive();
+    const target=curSel.length?S.joueurs[curSel[0]]:null;
+    let resultHTML='';
+    if(target){
+      const idx=alive.findIndex(j=>j.id===target.id);
+      const n=alive.length;
+      const trio=[alive[(idx-1+n)%n], target, alive[(idx+1)%n]];
+      const found=trio.some(j=>j.roleId==='loups'||j.roleId==='loupblanc');
+      resultHTML=`<div class="info-box ${found?'rouge':'vert'}" style="margin-top:12px">
+        <div class="info-box-title">Trio observé</div>
+        <p>${trio.map(j=>jNom(j)).join(' — ')}</p>
+        <p style="margin-top:6px">${found?'<span style="color:var(--rouge2)">⚠️ Au moins un Loup-Garou dans ce trio.</span>':'<span style="color:var(--vert2)">✓ Aucun Loup-Garou — le Renard perdra son flair s\'il confirme ce choix.</span>'}</p>
+      </div>`;
+    }
+    ctxHTML=renderNightSelector(role,curSel,'',"Joueur à examiner (avec ses 2 voisins)")+resultHTML;
   }
 
   if(role.id==='flute'){
@@ -1411,7 +1450,7 @@ function renderNightStep(area, seq){
     <div class="rspot ${cc}">
       <div class="rstep">Rôle ${S.stepNuit+1} sur ${n}</div>
       <div class="rname">${role.nom}${(() => {
-        if(role.id==='loups'||role.id==='freres') return '';
+        if(role.id==='loups'||role.id==='deuxsoeurs'||role.id==='troisfreres') return '';
         const holderId=roleHolderIds(role.id)[0];
         const p=holderId!=null?S.joueurs[holderId]:null;
         return (p&&!p.elimine) ? '<span style="font-size:.9rem;font-weight:400;opacity:.6;margin-left:10px">— '+p.nom+'</span>' : '';
@@ -1686,6 +1725,19 @@ function confirmBilan(){
     // Loup Blanc : cible supplémentaire
     const lbStep=seq.findIndex(r=>r.id==='loupblanc');
     const lbCibleId=lbStep!==-1&&(S.nightSels[lbStep]||[]).length?S.nightSels[lbStep][0]:null;
+
+    // Renard : perd son flair pour le reste de la partie si le trio observé ne contenait aucun Loup
+    const renardStep=seq.findIndex(r=>r.id==='renard');
+    const renardSel=renardStep!==-1?(S.nightSels[renardStep]||[]):[];
+    if(renardSel.length){
+      const alive=getAlive();
+      const idx=alive.findIndex(j=>j.id===renardSel[0]);
+      if(idx!==-1){
+        const n=alive.length;
+        const trio=[alive[(idx-1+n)%n], alive[idx], alive[(idx+1)%n]];
+        if(!trio.some(j=>j.roleId==='loups'||j.roleId==='loupblanc')) S.renardActif=false;
+      }
+    }
 
     S.phase='jour';
     S.nightSels={}; S.nightElimId=null; S._noElim=false;
@@ -2038,7 +2090,7 @@ window.creerInscription = async function(){
 window.importerInscrits = function(){
   const names = regDocs.flatMap(r=>r.names||[]);
   if(!names.length) return;
-  const max = parseInt(document.getElementById('nbJ').max)||25;
+  const max = parseInt(document.getElementById('nbJ').max)||30;
   if(names.length > max){
     alert(`Il y a ${names.length} inscrits, mais la partie est limitée à ${max} joueurs. Seuls les ${max} premiers seront importés.`);
   }

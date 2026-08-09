@@ -10,7 +10,9 @@ Ouvrez simplement `index.html` dans un navigateur (mobile ou desktop) — aucune
 
 ## Rôles inclus
 
-Village de base (Ancien, Voyante, Sorcière, Salvateur, Chasseur) + Loups-Garous, et une sélection de rôles classiques et d'extension qui se débloquent automatiquement selon le nombre de joueurs (7 à 25) : Cupidon, Ange, Corbeau, Idiot du Village, Montreuse d'Ours, Voleur, Loup Blanc, Petite Fille, Bouc Émissaire, Joueur de Flûte, Enfant Sauvage, Frères/Sœurs.
+Village de base (Ancien, Voyante, Sorcière, Salvateur, Chasseur) + Loups-Garous, et une sélection de rôles classiques et d'extension qui se débloquent automatiquement selon le nombre de joueurs (7 à 30) : Cupidon, Ange, Corbeau, Idiot du Village, Montreur d'Ours, Voleur, Loup Blanc, Petite Fille, Bouc Émissaire, Joueur de Flûte, Enfant Sauvage, Renard, Deux Sœurs, Trois Frères.
+
+Rôles et mécaniques vérifiés par rapport au [wiki Loup-Garou (Fandom)](https://loupgarou.fandom.com/fr/wiki/Liste_des_r%C3%B4les). Rôles plus rares volontairement laissés de côté pour l'instant (matériel/complexité supplémentaires) : Chevalier à l'Épée Rouillée, Chien-Loup, Comédien, Grand Méchant Loup, Infect Père des Loups, Abominable Sectaire, Gitane, Juge Bègue, Servante Dévouée, Villageois-Villageois — à ajouter sur demande.
 
 Le MJ peut à tout moment activer/désactiver des rôles manuellement dans l'onglet « Joueurs & Rôles ».
 
