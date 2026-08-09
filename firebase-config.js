@@ -2,19 +2,9 @@
 // Ces valeurs identifient le projet mais ne sont pas secrètes : la sécurité
 // réelle est assurée par les règles Firestore, pas par ce fichier.
 //
-// ⚠️ À COMPLÉTER : ce fichier contient des valeurs vides tant que le projet
-// Firebase n'a pas été créé. Sans cela, la fonctionnalité "inscription en
-// ligne / QR code" ne fonctionnera pas — le reste de l'app (MJ hors-ligne)
-// fonctionne normalement.
-//
-// Étapes pour l'activer :
-//  1. Va sur https://console.firebase.google.com et crée un nouveau projet
-//     (ex. "loups-garous-mj").
-//  2. Dans ce projet, active Firestore Database (mode production ou test).
-//  3. Ajoute une "Application Web" (icône </>) pour obtenir la config ci-dessous.
-//  4. Colle les valeurs obtenues dans les champs vides ci-dessous.
-//  5. Dans Firestore → Règles, autorise la lecture/écriture nécessaire aux
-//     collections "games" et "games/{code}/registrations", par exemple :
+// Pense à vérifier que Firestore Database est activé sur le projet, et que
+// ses règles autorisent la lecture/écriture des collections "games" et
+// "games/{code}/registrations", par exemple :
 //
 //     rules_version = '2';
 //     service cloud.firestore {
@@ -31,10 +21,11 @@
 //     }
 //
 export const firebaseConfig = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: "",
+  apiKey: "AIzaSyBdLkNpVAplyttN4Asqhf769vKhCPVB3UM",
+  authDomain: "loups-garous-mj.firebaseapp.com",
+  projectId: "loups-garous-mj",
+  storageBucket: "loups-garous-mj.firebasestorage.app",
+  messagingSenderId: "888902294876",
+  appId: "1:888902294876:web:8bb4c58f29eec46ae6f599",
+  measurementId: "G-TW79EGQGZ6",
 };
