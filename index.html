@@ -390,6 +390,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-se
         <div class="alt-title">Alternance des rôles</div>
         <div id="altRows"></div>
       </div>
+      <div class="alt-section hidden" id="comedienSection">
+        <div class="alt-title">Cartes du Comédien (3 rôles mis de côté)</div>
+        <div style="font-size:.72rem;color:var(--gris2);margin-bottom:10px;line-height:1.5;">Choisissez 3 rôles non distribués : le Comédien pourra emprunter leur pouvoir une nuit chacun.</div>
+        <div id="comedienSelects" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
       <button class="btn-primary" onclick="startGame()">Commencer la partie →</button>
     </div>
   </div>
@@ -468,6 +473,30 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-se
   </div>
 </div>
 
+<!-- Modal Servante Dévouée -->
+<div class="modal-bg hidden" id="servanteModal">
+  <div class="modal">
+    <h3>🧹 Servante Dévouée</h3>
+    <p style="font-size:.8rem;color:var(--creme2);margin-bottom:14px;line-height:1.5;" id="servanteModalDesc"></p>
+    <div class="modal-actions">
+      <button class="modal-btn cancel" style="flex:1" onclick="closeServanteModal()">Non, elle reste Villageoise</button>
+      <button class="modal-btn ok" style="flex:1" onclick="confirmServante()">Oui, elle prend le rôle</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Juge Bègue -->
+<div class="modal-bg hidden" id="jugeBegueModal">
+  <div class="modal">
+    <h3>⚖️ Juge Bègue</h3>
+    <p style="font-size:.8rem;color:var(--creme2);margin-bottom:14px;line-height:1.5;">Le Juge Bègue veut-il déclencher un second vote village, aujourd'hui même ? (une seule fois par partie)</p>
+    <div class="modal-actions">
+      <button class="modal-btn cancel" style="flex:1" onclick="closeJugeBegueModal()">Non</button>
+      <button class="modal-btn ok" style="flex:1" onclick="confirmJugeBegue()">Oui, second vote</button>
+    </div>
+  </div>
+</div>
+
 <script>
 // ============================================================
 // DONNÉES — RÔLES DE THIERCELIEUX
@@ -532,6 +561,36 @@ const RDEFS = [
   {id:'troisfreres',nom:'Trois Frères',    camp:'chr',ordre:19,nuit1:true, recur:false,maxSel:0,altKey:null,
    instr:'Les trois Frères se réveillent ensemble, se reconnaissent silencieusement, puis se rendorment.',
    note:'Simples villageois sans pouvoir : ils ne partagent que cette certitude entre eux, une seule fois, la première nuit.'},
+  {id:'villageoisvillageois',nom:'Villageois-Villageois',camp:'chr',ordre:21,nuit1:false,recur:false,maxSel:0,altKey:null,
+   instr:'Le Villageois-Villageois ne se réveille jamais et n\'a aucun pouvoir. Sa carte, au verso très reconnaissable, sert parfois à prouver publiquement son innocence dans certaines variantes.',
+   note:'Rôle purement cosmétique — un simple Villageois « certifié ».'},
+  {id:'chevalier',nom:'Chevalier à l\'Épée Rouillée',camp:'chr',ordre:22,nuit1:false,recur:false,maxSel:0,altKey:null,
+   instr:'Le Chevalier à l\'Épée Rouillée ne se réveille jamais. S\'il est dévoré par les Loups-Garous une nuit, son épée rouillée empoisonne le Loup-Garou assis immédiatement à sa gauche : celui-ci meurt à son tour au tout début de la nuit suivante.',
+   note:'Uniquement s\'il est tué par les Loups (pas par un vote ni une potion). L\'outil calcule et applique automatiquement la cible et le délai.'},
+  {id:'chienloup',nom:'Chien-Loup',        camp:'bon',ordre:23,nuit1:true, recur:false,maxSel:0,altKey:null,
+   instr:'Le Chien-Loup choisit secrètement, une seule fois, le camp qu\'il rejoint pour le reste de la partie : Village ou Loups-Garous. S\'il rejoint les Loups, il se réveille et dévore avec eux dès cette nuit.',
+   note:'Choix définitif et irréversible.'},
+  {id:'grandmechantloup',nom:'Grand Méchant Loup',camp:'inf',ordre:24,nuit1:false,recur:true, maxSel:1,altKey:null,
+   instr:'Tant qu\'aucun Loup n\'est encore mort dans la partie, le Grand Méchant Loup peut dévorer une <strong>seconde</strong> victime en plus de celle des Loups-Garous, juste après leur réveil.',
+   note:'Perd ce pouvoir supplémentaire dès qu\'un Loup (n\'importe lequel) meurt — redevient alors un Loup-Garou ordinaire.'},
+  {id:'infectpere',nom:'Infect Père des Loups',camp:'inf',ordre:25,nuit1:false,recur:true, maxSel:0,altKey:null,
+   instr:'Une fois par partie, au lieu de tuer la victime désignée par les Loups-Garous, l\'Infect Père des Loups peut l\'infecter : elle ne meurt pas, garde son rôle apparent, mais rejoint secrètement le camp des Loups.',
+   note:'Le joueur infecté ne le découvre pas forcément tout de suite — à vous d\'adapter la mise en scène.'},
+  {id:'servantedevouee',nom:'Servante Dévouée',camp:'chr',ordre:26,nuit1:false,recur:false,maxSel:0,altKey:null,
+   instr:'La Servante Dévouée ne se réveille jamais. Une fois par partie, à la mort de n\'importe quel autre joueur, elle peut secrètement échanger sa carte Villageoise contre le rôle du défunt et en hériter pour le reste de la partie.',
+   note:'Rôle silencieux la nuit. L\'outil vous proposera automatiquement l\'échange à chaque mort, jusqu\'à ce qu\'elle l\'utilise.'},
+  {id:'abominable',nom:'Abominable Sectaire',camp:'neu',ordre:27,nuit1:true, recur:false,maxSel:0,altKey:null,
+   instr:'L\'Abominable Sectaire désigne en secret, la première nuit, les membres de sa secte (autant qu\'il le souhaite, lui y compris s\'il le veut). Il gagne seul dès que tous les survivants font partie de la secte.',
+   note:'Les membres de la secte n\'ont pas besoin de le savoir ; ils continuent de jouer leur propre rôle normalement.'},
+  {id:'gitane',   nom:'Gitane',            camp:'chr',ordre:28,nuit1:false,recur:false,maxSel:0,altKey:null,
+   instr:'Une fois par partie, la Gitane invoque l\'esprit d\'un joueur déjà éliminé lors d\'une séance. Le Meneur de Jeu révèle alors publiquement le rôle exact de ce défunt.',
+   note:'Version simplifiée (sans les cartes Spiritisme) : la révélation se fait en plein écran, comme pour la Voyante.'},
+  {id:'jugebegue',nom:'Juge Bègue',        camp:'chr',ordre:29,nuit1:false,recur:false,maxSel:0,altKey:null,
+   instr:'Le Juge Bègue ne se réveille jamais. Une fois par partie, juste après une élimination par vote, il peut secrètement faire signe au Meneur de Jeu de relancer immédiatement un second vote village, le même jour.',
+   note:'Rôle silencieux la nuit. L\'outil vous demandera automatiquement s\'il agit, juste après chaque élimination de jour.'},
+  {id:'comedien', nom:'Comédien',          camp:'chr',ordre:30,nuit1:false,recur:true, maxSel:0,altKey:null,
+   instr:'Le Comédien peut, chaque nuit, choisir d\'utiliser le pouvoir de l\'une des 3 cartes mises de côté au début de la partie (une seule fois par carte, pour toute la partie).',
+   note:'Choisissez les 3 cartes réservées au Comédien dans l\'onglet ③ Options, avant de démarrer la partie.'},
 ];
 const RDIURNES = [
   {id:'ange',    nom:'Ange',      camp:'neu',ordre:20,
@@ -588,6 +647,19 @@ let S = {
   victoryType: null,    // 'village'|'loups'|'couple'|'ange'|'flute'
   salvateurPrevCibleId: null,  // dernière cible du Salvateur (exclue le tour suivant)
   corbeauPrevCibleId: null, // dernière cible du Corbeau (exclue le tour suivant)
+  // --- Rôles rares (désactivés par défaut, à cocher manuellement) ---
+  wolfHasDied: false,        // un porteur du camp Loups est-il déjà mort ? (désactive le Grand Méchant Loup)
+  infectPereUsed: false,     // infection utilisée (1x/partie)
+  infectPereArmed: false,    // infection activée CETTE nuit (avant confirmation du bilan)
+  chienLoupChoice: null,     // 'village' | 'loups' (choix Nuit 1, définitif)
+  chevalierPendingTargetId: null, // Loup à empoisonner au tout début de la nuit suivante
+  servanteUsed: false,       // pouvoir de la Servante Dévouée utilisé (1x/partie)
+  secteIds: [],              // membres de la secte de l'Abominable Sectaire
+  comedienCards: [],         // [roleId,roleId,roleId] cartes mises de côté pour le Comédien
+  comedienUsed: new Set(),   // roleId des cartes déjà utilisées par le Comédien
+  gitaneUsed: false,         // pouvoir de la Gitane utilisé (1x/partie)
+  jugeBegueUsed: false,      // pouvoir du Juge Bègue utilisé (1x/partie)
+  jugeBeguePending: false,   // en attente de la décision du Juge Bègue après un vote
   // Alternance : altMap[key] = 'pair'|'impair'  (quelle nuit le rôle est actif)
   altMap: {loupblanc:'impair'},
 };
@@ -599,7 +671,7 @@ function switchTab(n){
   document.querySelectorAll('.stab').forEach((t,i)=>t.classList.toggle('active',i===n));
   document.querySelectorAll('.spanel').forEach((p,i)=>p.classList.toggle('active',i===n));
   if(n===1) buildAssignGrid();
-  if(n===2) buildAltSection();
+  if(n===2){ buildAltSection(); buildComedienSection(); }
 }
 
 function buildRoleGrid(){
@@ -818,6 +890,22 @@ function setAlt(key,val,btn){
   btn.classList.add('active');
 }
 
+function buildComedienSection(){
+  const sec=document.getElementById('comedienSection');
+  if(!S.rolesActifs.has('comedien')){ sec.classList.add('hidden'); return; }
+  sec.classList.remove('hidden');
+  const holder=document.getElementById('comedienSelects'); holder.innerHTML='';
+  const allRoles=[...RDEFS,...RDIURNES].filter(r=>r.id!=='comedien');
+  for(let i=0;i<3;i++){
+    const sel=document.createElement('select'); sel.className='assign-sel';
+    const base=document.createElement('option'); base.value=''; base.textContent=`— Carte ${i+1} —`; sel.appendChild(base);
+    allRoles.forEach(r=>{ const o=document.createElement('option'); o.value=r.id; o.textContent=r.nom; sel.appendChild(o); });
+    sel.value=S.comedienCards[i]||'';
+    sel.addEventListener('change',()=>{ S.comedienCards[i]=sel.value||null; });
+    holder.appendChild(sel);
+  }
+}
+
 buildRoleGrid();
 buildAltSection();
 updatePreselection();
@@ -859,6 +947,9 @@ function startGame(){
   S.idiotSpared=false; S.idiotId=null; S.boucExcludedIds=[]; S.boucExcludedIdsPending=[];
   S.agentDoubleRole=null;
   S.nonDistribuees=new Set(); S.nameEditorOpen=false;
+  S.wolfHasDied=false; S.infectPereUsed=false; S.infectPereArmed=false; S.chienLoupChoice=null;
+  S.chevalierPendingTargetId=null; S.servanteUsed=false; S.secteIds=[];
+  S.comedienUsed=new Set(); S.gitaneUsed=false; S.jugeBegueUsed=false; S.jugeBeguePending=false;
   const voleurJ=S.joueurs.find(j=>j.roleId==='voleur');
   S.agentdPorteurId=voleurJ?voleurJ.id:null;
   document.getElementById('screen-setup').style.display='none';
@@ -870,7 +961,7 @@ function startGame(){
 // JOUEURS
 // ============================================================
 function getAlive(){return S.joueurs.filter(j=>!j.elimine);}
-function getAliveLoups(){return S.joueurs.filter(j=>!j.elimine&&(j.roleId==='loups'||j.roleId==='loupblanc'));}
+function getAliveLoups(){return S.joueurs.filter(j=>!j.elimine&&isWolfCamp(j));}
 
 function renderPlayers(){
   const list=document.getElementById('playersList');
@@ -910,13 +1001,15 @@ function renderPlayers(){
 
 // Point d'entrée unique pour toute mort en jeu : gère amoureux, Enfant Sauvage
 // et Chasseur de façon cohérente, quelle que soit la cause du décès.
-function handleDeath(id){
+function handleDeath(id,opts){
   if(id==null) return false;
   const j=S.joueurs[id];
   if(!j||j.elimine) return false;
+  const byWolves=!!(opts&&opts.byWolves);
   j.elimine=true; j.votes=0;
   const wasCapitaine=S.sageId===id;
   if(wasCapitaine) S.sageId=null;
+  if(isWolfCamp(j)) S.wolfHasDied=true;
   checkEnfantSauvage(id);
   if(S.coupleIds.includes(id)){
     const partner=S.coupleIds.find(c=>c!==id);
@@ -932,7 +1025,35 @@ function handleDeath(id){
   if(j.roleId==='chasseur'){
     setTimeout(()=>promptChasseur(j),250);
   }
+  if(byWolves&&j.roleId==='chevalier'){
+    setTimeout(()=>{ arreterChevalier(j); },250);
+  }
+  const servanteJ=S.joueurs.find(x=>x.roleId==='servantedevouee'&&!x.elimine);
+  if(servanteJ&&servanteJ.id!==id&&!S.servanteUsed){
+    const roleIdDefunt=j.roleId;
+    setTimeout(()=>promptServante(servanteJ, j, roleIdDefunt),300);
+  }
   return wasCapitaine;
+}
+
+// Chevalier à l'Épée Rouillée : tué par les Loups → empoisonne le Loup le plus proche à sa gauche,
+// qui mourra au tout début de la nuit suivante.
+function arreterChevalier(chevalierJ){
+  const alive=getAlive(); // le chevalier vient d'être marqué éliminé, donc déjà exclu
+  if(!alive.length) return;
+  // Reconstruire l'ordre de sièges avec le chevalier pour repérer sa gauche
+  const seated=S.joueurs.filter(j=>!j.elimine||j.id===chevalierJ.id);
+  const idx=seated.findIndex(j=>j.id===chevalierJ.id);
+  if(idx===-1) return;
+  const n=seated.length;
+  for(let step=1; step<n; step++){
+    const cand=seated[(idx-step+n)%n];
+    if(cand.id!==chevalierJ.id && !cand.elimine && isWolfCamp(cand)){
+      S.chevalierPendingTargetId=cand.id;
+      alert(`🗡️ ${chevalierJ.nom} (Chevalier à l'Épée Rouillée) a été dévoré·e — son épée empoisonnera ${cand.nom} au début de la nuit suivante.`);
+      return;
+    }
+  }
 }
 
 function checkEnfantSauvage(eliminatedId){
@@ -976,6 +1097,53 @@ function confirmChasseur(){
   const wasCap=handleDeath(targetId);
   renderPlayers(); renderContent(); checkVictory();
   if(wasCap&&S.phase!=='victoire') setTimeout(()=>openCapitaineModal(true),300);
+}
+
+// ============================================================
+// MODAL SERVANTE DÉVOUÉE
+// ============================================================
+function promptServante(servanteJ, defuntJ, roleIdDefunt){
+  if(S.servanteUsed||servanteJ.elimine) return;
+  const rd=roleIdDefunt?getRDef(roleIdDefunt):null;
+  const modal=document.getElementById('servanteModal');
+  modal.dataset.servante=servanteJ.id;
+  modal.dataset.role=roleIdDefunt||'';
+  document.getElementById('servanteModalDesc').textContent=
+    `${defuntJ.nom} vient de mourir (${rd?rd.nom:'Villageois'}). ${servanteJ.nom} (Servante Dévouée) peut prendre son rôle pour le reste de la partie — une seule fois dans toute la partie.`;
+  modal.classList.remove('hidden');
+}
+function closeServanteModal(){
+  document.getElementById('servanteModal').classList.add('hidden');
+}
+function confirmServante(){
+  const modal=document.getElementById('servanteModal');
+  const servanteId=parseInt(modal.dataset.servante);
+  const roleId=modal.dataset.role||null;
+  modal.classList.add('hidden');
+  const servanteJ=S.joueurs[servanteId];
+  if(!servanteJ||servanteJ.elimine||S.servanteUsed) return;
+  S.servanteUsed=true;
+  servanteJ.roleId=roleId||null;
+  renderContent(); renderPlayers();
+  alert(`🧹 ${servanteJ.nom} hérite désormais du rôle : ${roleId?getRDef(roleId)?.nom:'Villageois'}.`);
+}
+
+// ============================================================
+// MODAL JUGE BÈGUE
+// ============================================================
+function promptJugeBegue(){
+  document.getElementById('jugeBegueModal').classList.remove('hidden');
+}
+function closeJugeBegueModal(){
+  document.getElementById('jugeBegueModal').classList.add('hidden');
+  S.jugeBeguePending=false;
+  transitionToNight();
+}
+function confirmJugeBegue(){
+  document.getElementById('jugeBegueModal').classList.add('hidden');
+  S.jugeBegueUsed=true; S.jugeBeguePending=false;
+  resetVotes();
+  renderContent();
 }
 
 // ============================================================
@@ -1042,6 +1210,11 @@ function confirmCapitaine(){
 // ============================================================
 // SÉQUENCE NUIT
 // ============================================================
+// Un joueur compte-t-il, en cet instant, dans le camp des Loups (carte ou infection) ?
+function isWolfCamp(j){
+  return j&&(j.roleId==='loups'||j.roleId==='loupblanc'||j.roleId==='grandmechantloup'||j.roleId==='infectpere'||j.infected===true);
+}
+
 function isRoleActive(r){
   // Rôles sans réveil nocturne propre
   if(r.id==='ancien') return false;
@@ -1049,9 +1222,16 @@ function isRoleActive(r){
   if(r.id==='boucemissaire') return false;
   if(r.id==='chasseur') return false;
   if(r.id==='petitefille') return false; // passive pendant le tour des Loups, pas d'étape propre
+  if(r.id==='chevalier') return false; // se déclenche à sa mort, pas d'étape propre
+  if(r.id==='servantedevouee') return false; // se déclenche à la mort d'un autre joueur
+  if(r.id==='jugebegue') return false; // se déclenche après un vote de jour
+  if(r.id==='villageoisvillageois') return false; // aucun pouvoir
+  if(r.id==='infectpere') return false; // option intégrée à l'étape des Loups
   if(r.id==='renard'&&!S.renardActif) return false; // a perdu son flair pour le reste de la partie
-  // Pour les Loups : au moins un Loup en vie
-  if(r.id==='loups') return S.joueurs.some(j=>(j.roleId==='loups'||j.roleId==='loupblanc')&&!j.elimine);
+  if(r.id==='grandmechantloup'&&S.wolfHasDied) return false; // redevenu un Loup-Garou ordinaire
+  if(r.id==='gitane'&&(S.gitaneUsed||!S.joueurs.some(j=>j.elimine))) return false; // rien à évoquer / déjà utilisé
+  // Pour les Loups : au moins un membre du camp Loups en vie
+  if(r.id==='loups') return S.joueurs.some(j=>!j.elimine&&isWolfCamp(j));
   // Porteur éliminé ou non attribué → skip
   const porteur=S.joueurs.find(j=>j.roleId===r.id&&!j.elimine);
   if(!porteur) return false;
@@ -1277,10 +1457,22 @@ function renderNightStep(area, seq){
     </div>`:'';
     const petitefille=S.rolesActifs.has('petitefille')?S.joueurs.find(j=>j.roleId==='petitefille'&&!j.elimine):null;
     const petitefilleNote=petitefille?`<div style="margin-bottom:12px"><button onclick="elimPetiteFille()" style="width:100%;padding:12px;border-radius:8px;border:1px solid var(--gris2);background:rgba(255,255,255,.04);color:var(--gris2);font-family:Georgia,serif;font-size:.82rem;cursor:pointer;-webkit-appearance:none;text-align:left;">👁 La Petite Fille a été repérée en train d'espionner — la dévorer</button></div>`:'';
-    ctxHTML=protegeBox+petitefilleNote+`<div class="info-box rouge" style="margin-bottom:12px">
+    const infectPereJ=S.rolesActifs.has('infectpere')?S.joueurs.find(j=>j.roleId==='infectpere'&&!j.elimine):null;
+    const infectPereNote=(infectPereJ&&!S.infectPereUsed)?`<div style="margin-bottom:12px"><button onclick="toggleInfectPere()" style="width:100%;padding:12px;border-radius:8px;border:1px solid ${S.infectPereArmed?'var(--vert2)':'var(--gris2)'};background:${S.infectPereArmed?'rgba(46,139,69,.15)':'rgba(255,255,255,.04)'};color:${S.infectPereArmed?'var(--vert2)':'var(--gris2)'};font-family:Georgia,serif;font-size:.82rem;cursor:pointer;-webkit-appearance:none;text-align:left;">${S.infectPereArmed?'✓ La cible sera infectée au lieu d\'être tuée (1x/partie) — cliquer pour annuler':'🧟 Infecter la cible au lieu de la tuer (1x/partie)'}</button></div>`:'';
+    ctxHTML=protegeBox+petitefilleNote+infectPereNote+`<div class="info-box rouge" style="margin-bottom:12px">
       <div class="info-box-title">Loups-Garous en vie</div>
       <p>Il reste <strong>${nbInf}</strong> Loup${nbInf>1?'s':''}-Garou${nbInf>1?'s':''} en jeu : ${getAliveLoups().map(j=>jNom(j)).join(', ')||'—'}</p>
     </div>`+renderNightSelector(role,curSel,'inf');
+  }
+
+  if(role.id==='grandmechantloup'){
+    const loupsStep2=getNightSeq().findIndex(r=>r.id==='loups');
+    const loupsCible2=loupsStep2!==-1?(S.nightSels[loupsStep2]||[]):[];
+    const cibleJ2=loupsCible2.length?S.joueurs[loupsCible2[0]]:null;
+    ctxHTML=`<div class="info-box rouge" style="margin-bottom:12px">
+      <div class="info-box-title">Cible des Loups-Garous cette nuit</div>
+      <p><strong>${cibleJ2?cibleJ2.nom:'inconnue'}</strong></p>
+    </div>`+renderNightSelector(role,curSel,'inf','Seconde victime (optionnelle)');
   }
 
   if(role.id==='loupblanc'){
@@ -1400,6 +1592,55 @@ function renderNightStep(area, seq){
     </div>`;
   }
 
+  if(role.id==='chienloup'){
+    const chosen=S.chienLoupChoice;
+    ctxHTML=`<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+      <button onclick="setChienLoupChoice('village')" style="flex:1;min-width:150px;padding:14px;border-radius:8px;border:1px solid ${chosen==='village'?'var(--violet3)':'var(--gris)'};background:${chosen==='village'?'rgba(47,93,166,.2)':'var(--noir3)'};color:${chosen==='village'?'var(--violet3)':'var(--creme2)'};font-family:Georgia,serif;font-size:.85rem;cursor:pointer;-webkit-appearance:none;">🏘️ Rejoindre le Village</button>
+      <button onclick="setChienLoupChoice('loups')" style="flex:1;min-width:150px;padding:14px;border-radius:8px;border:1px solid ${chosen==='loups'?'var(--rouge2)':'var(--gris)'};background:${chosen==='loups'?'rgba(196,48,48,.2)':'var(--noir3)'};color:${chosen==='loups'?'var(--rouge2)':'var(--creme2)'};font-family:Georgia,serif;font-size:.85rem;cursor:pointer;-webkit-appearance:none;">🐺 Rejoindre les Loups-Garous</button>
+    </div>
+    ${chosen?`<div class="info-box ${chosen==='loups'?'rouge':'violet'}" style="margin-top:12px"><p>Choix enregistré : <strong>${chosen==='loups'?'Loups-Garous':'Village'}</strong>.</p></div>`:''}`;
+  }
+
+  if(role.id==='abominable'){
+    const abo=S.joueurs.find(j=>j.roleId==='abominable'&&!j.elimine);
+    const btns=S.joueurs.map(j=>{
+      const isSel=curSel.includes(j.id);
+      return `<button class="nsel-btn${isSel?' sel vert':''}" onclick="toggleNSel(${S.stepNuit},${j.id},999,'vert')">${jNom(j)}</button>`;
+    }).join('');
+    const selNames=curSel.map(id=>S.joueurs[id]?jNom(S.joueurs[id]):'?').join(', ');
+    ctxHTML=`<div style="margin-top:12px">
+      <div class="nsel-label">Membres de la secte (autant que voulu, ${abo?abo.nom:'lui'} inclus s'il le souhaite)</div>
+      <div class="nsel-grid">${btns}</div>
+      <div class="nsel-summary" id="nselSum${S.stepNuit}">${selNames?`<strong>${selNames}</strong>`:'Aucune sélection.'}</div>
+    </div>`;
+  }
+
+  if(role.id==='comedien'){
+    const comedienCards=S.comedienCards.filter(Boolean);
+    if(!comedienCards.length){
+      ctxHTML=`<div class="info-box violet"><p>Aucune carte n'a été mise de côté pour le Comédien — configurez-les dans l'onglet ③ Options avant de démarrer une prochaine partie.</p></div>`;
+    } else {
+      const rows=comedienCards.map(rid=>{
+        const rd=getRDef(rid);
+        const used=S.comedienUsed.has(rid);
+        return `<button onclick="toggleComedienUsed('${rid}')" style="width:100%;text-align:left;margin-bottom:8px;padding:12px;border-radius:8px;border:1px solid ${used?'var(--gris)':'var(--violet3)'};background:${used?'rgba(255,255,255,.03)':'rgba(47,93,166,.15)'};color:${used?'var(--gris2)':'var(--violet3)'};font-family:Georgia,serif;font-size:.85rem;cursor:pointer;-webkit-appearance:none;text-decoration:${used?'line-through':'none'};">${rd?rd.nom:rid}${used?' — déjà utilisée':''}</button>`;
+      }).join('');
+      ctxHTML=`<div class="info-box violet" style="margin-bottom:10px"><p>Le Comédien peut choisir CE SOIR d'utiliser le pouvoir d'une des cartes ci-dessous (une seule fois par carte, pour toute la partie). Appliquez son effet manuellement puis marquez-la comme utilisée.</p></div>${rows}`;
+    }
+  }
+
+  if(role.id==='gitane'){
+    const morts=S.joueurs.filter(j=>j.elimine);
+    const btns=morts.map(j=>{
+      const isSel=curSel.includes(j.id);
+      return `<button class="nsel-btn${isSel?' sel':''}" onclick="toggleGitaneCible(${j.id})">${j.nom}</button>`;
+    }).join('');
+    ctxHTML=`<div style="margin-top:12px">
+      <div class="nsel-label">Esprit invoqué (joueur déjà éliminé)</div>
+      <div class="nsel-grid">${btns||'<span style="color:var(--gris2);font-size:.8rem">Personne n\'est encore mort.</span>'}</div>
+    </div>`;
+  }
+
   if(role.id==='renard'){
     const alive=getAlive();
     const target=curSel.length?S.joueurs[curSel[0]]:null;
@@ -1408,7 +1649,7 @@ function renderNightStep(area, seq){
       const idx=alive.findIndex(j=>j.id===target.id);
       const n=alive.length;
       const trio=[alive[(idx-1+n)%n], target, alive[(idx+1)%n]];
-      const found=trio.some(j=>j.roleId==='loups'||j.roleId==='loupblanc');
+      const found=trio.some(j=>isWolfCamp(j));
       resultHTML=`<div class="info-box ${found?'rouge':'vert'}" style="margin-top:12px">
         <div class="info-box-title">Trio observé</div>
         <p>${trio.map(j=>jNom(j)).join(' — ')}</p>
@@ -1540,6 +1781,7 @@ function toggleNSel(stepIdx,jid,maxSel,colorClass){
   if(role&&role.id==='salvateur') S.salvateurCibleId=S.nightSels[stepIdx][0]??null;
   if(role&&role.id==='corbeau') S.corbeauCibleId=S.nightSels[stepIdx][0]??null;
   if(role&&role.id==='enfantsauvage') S.enfantModeleId=S.nightSels[stepIdx][0]??null;
+  if(role&&role.id==='abominable') S.secteIds=S.nightSels[stepIdx].slice();
 
   // Voyante : révéler rôle
   if(role&&role.id==='voyante'){
@@ -1603,6 +1845,36 @@ function useSorciereMort(){
 function setSorciereMortCible(id){
   S.sorciereMortCibleId=id;
   renderContent();
+}
+
+function toggleInfectPere(){
+  S.infectPereArmed=!S.infectPereArmed;
+  renderContent();
+}
+
+function setChienLoupChoice(camp){
+  if(S.chienLoupChoice) return; // choix définitif
+  const cl=S.joueurs.find(j=>j.roleId==='chienloup'&&!j.elimine);
+  if(!cl) return;
+  S.chienLoupChoice=camp;
+  if(camp==='loups'){ cl.roleId='loups'; } else { cl.roleId=null; }
+  renderContent(); renderPlayers();
+}
+
+function toggleComedienUsed(roleId){
+  if(S.comedienUsed.has(roleId)) S.comedienUsed.delete(roleId);
+  else S.comedienUsed.add(roleId);
+  renderContent();
+}
+
+function toggleGitaneCible(id){
+  if(S.gitaneUsed) return;
+  S.nightSels[S.stepNuit]=[id];
+  S.gitaneUsed=true;
+  const j=S.joueurs[id];
+  const rd=j.roleId?getRDef(j.roleId):null;
+  renderContent();
+  setTimeout(()=>{ showRevealOverlay(j.nom, rd?rd.nom:'Villageois', rd&&rd.camp==='inf'?'inf':'chr'); },150);
 }
 
 function buildNightLog(upToStep){
@@ -1735,21 +2007,38 @@ function confirmBilan(){
       if(idx!==-1){
         const n=alive.length;
         const trio=[alive[(idx-1+n)%n], alive[idx], alive[(idx+1)%n]];
-        if(!trio.some(j=>j.roleId==='loups'||j.roleId==='loupblanc')) S.renardActif=false;
+        if(!trio.some(j=>isWolfCamp(j))) S.renardActif=false;
       }
     }
 
+    // Grand Méchant Loup : seconde victime (tant qu'aucun Loup n'est mort)
+    const gmlStep=seq.findIndex(r=>r.id==='grandmechantloup');
+    const gmlCibleId=gmlStep!==-1&&(S.nightSels[gmlStep]||[]).length?S.nightSels[gmlStep][0]:null;
+
+    // Infect Père des Loups : infecte la cible des Loups au lieu de la tuer
+    let infectedId=null;
+    if(S.infectPereArmed&&loupsSel.length){
+      infectedId=loupsSel[0];
+      S.infectPereUsed=true;
+      if(elimId===infectedId) elimId=null;
+    }
+
     S.phase='jour';
-    S.nightSels={}; S.nightElimId=null; S._noElim=false;
+    S.nightSels={}; S.nightElimId=null; S._noElim=false; S.infectPereArmed=false;
     const toElim=[];
-    if(elimId!==null) toElim.push(elimId);
+    if(elimId!==null&&elimId!==infectedId) toElim.push(elimId);
     if(S.sorciereMort&&S.sorciereMortCibleId!==null&&!toElim.includes(S.sorciereMortCibleId)) toElim.push(S.sorciereMortCibleId);
-    if(lbCibleId!=null&&!toElim.includes(lbCibleId)) toElim.push(lbCibleId);
+    if(lbCibleId!=null&&lbCibleId!==infectedId&&!toElim.includes(lbCibleId)) toElim.push(lbCibleId);
+    if(gmlCibleId!=null&&gmlCibleId!==infectedId&&!toElim.includes(gmlCibleId)) toElim.push(gmlCibleId);
     let capLost=false;
     toElim.forEach(eid=>{
       if(S.joueurs[eid].elimine) return;
-      if(handleDeath(eid)) capLost=true;
+      if(handleDeath(eid,{byWolves:eid===elimId||eid===gmlCibleId})) capLost=true;
     });
+    if(infectedId!=null&&!S.joueurs[infectedId].elimine){
+      S.joueurs[infectedId].infected=true;
+      setTimeout(()=>alert(`🧟 ${S.joueurs[infectedId].nom} a été infecté·e par l'Infect Père des Loups — désormais du camp des Loups, en secret.`),300);
+    }
     renderContent(); renderPlayers(); checkVictory();
     if(capLost&&S.phase!=='victoire') setTimeout(()=>openCapitaineModal(true),500);
     setTimeout(()=>ov.classList.remove('active'),400);
@@ -1868,7 +2157,15 @@ function elimLeader(){
       renderContent(); return;
     }
     elimJ(target.id);
-    if(S.phase!=='victoire') transitionToNight();
+    if(S.phase!=='victoire'){
+      const jugeJ=getAlive().find(j=>j.roleId==='jugebegue');
+      if(jugeJ&&!S.jugeBegueUsed){
+        S.jugeBeguePending=true;
+        promptJugeBegue();
+      } else {
+        transitionToNight();
+      }
+    }
   } else {
     const boucJ=getAlive().find(j=>j.roleId==='boucemissaire');
     if(boucJ){
@@ -1900,6 +2197,15 @@ function transitionToNight(){
   setTimeout(()=>{
     S.tour++; S.phase='nuit'; S.stepNuit=0;
     S.nightSels={}; S.nightElimId=null; S._noElim=false;
+    // Épée rouillée du Chevalier : le Loup empoisonné la nuit précédente meurt maintenant
+    if(S.chevalierPendingTargetId!=null){
+      const cible=S.joueurs[S.chevalierPendingTargetId];
+      S.chevalierPendingTargetId=null;
+      if(cible&&!cible.elimine){
+        const capLost=handleDeath(cible.id);
+        setTimeout(()=>{ alert(`🗡️ L'épée rouillée du Chevalier achève ${cible.nom} en tout début de nuit.`); renderPlayers(); checkVictory(); if(capLost&&S.phase!=='victoire') openCapitaineModal(true); },100);
+      }
+    }
     renderContent(); renderPlayers();
     setTimeout(()=>ov.classList.remove('active'),400);
   },800);
@@ -1949,9 +2255,9 @@ function setVoleurRole(val){
 // ============================================================
 function checkVictory(){
   const alive=getAlive();
-  const nbLoups=alive.filter(j=>j.roleId==='loups'||j.roleId==='loupblanc').length;
+  const nbLoups=alive.filter(j=>isWolfCamp(j)).length;
   const fluteJ=alive.find(j=>j.roleId==='flute');
-  const nbVillage=alive.filter(j=>j.roleId!=='loups'&&j.roleId!=='loupblanc'&&j.roleId!=='flute').length;
+  const nbVillage=alive.filter(j=>!isWolfCamp(j)&&j.roleId!=='flute').length;
 
   function win(type){S.victoryType=type;S.phase='victoire';renderContent();}
 
@@ -1961,20 +2267,25 @@ function checkVictory(){
     if(c0&&c1&&!c0.elimine&&!c1.elimine){win('couple');return;}
   }
 
-  // 2. Joueur de Flûte : tous les survivants sont charmés
+  // 2. Abominable Sectaire : tous les survivants sont membres de la secte
+  if(S.secteIds.length&&alive.length>0&&alive.every(j=>S.secteIds.includes(j.id))){
+    win('secte');return;
+  }
+
+  // 3. Joueur de Flûte : tous les survivants sont charmés
   if(fluteJ&&alive.length>1&&alive.every(j=>j.id===fluteJ.id||S.charmedIds.includes(j.id))){
     win('flute');return;
   }
 
-  // 3. Plus de loups → Village gagne
+  // 4. Plus de loups → Village gagne
   if(nbLoups===0){win('village');return;}
 
-  // 4. Il ne reste qu'un seul villageois face à au moins un loup → Loups gagnent
+  // 5. Il ne reste qu'un seul villageois face à au moins un loup → Loups gagnent
   // Exception : si ce villageois est l'amoureux d'un loup encore en vie, le couple peut encore gagner
   if(nbVillage<=1&&nbLoups>=1){
     const coupleCanStillWin=S.coupleIds.length===2&&
-      alive.some(j=>S.coupleIds.includes(j.id)&&(j.roleId==='loups'||j.roleId==='loupblanc'))&&
-      alive.some(j=>S.coupleIds.includes(j.id)&&j.roleId!=='loups'&&j.roleId!=='loupblanc');
+      alive.some(j=>S.coupleIds.includes(j.id)&&isWolfCamp(j))&&
+      alive.some(j=>S.coupleIds.includes(j.id)&&!isWolfCamp(j));
     if(!coupleCanStillWin){win('loups');return;}
   }
 }
@@ -2007,6 +2318,11 @@ function renderVictoire(area){
       icon:'🎶',bg:'linear-gradient(160deg,#2A0A3A 0%,#150720 100%)',accent:'#B37BE8',
       title:'Le Joueur de Flûte a gagné !',
       desc:'Tous les survivants dansent sous son charme, loups y compris. Plus personne ne peut s\'opposer à lui.'
+    },
+    secte:{
+      icon:'🕯️',bg:'linear-gradient(160deg,#2A0A0A 0%,#150505 100%)',accent:'#B33A3A',
+      title:'L\'Abominable Sectaire a gagné !',
+      desc:'Tous les survivants sont désormais membres de sa secte, loups et villageois confondus. Il remporte la partie seul.'
     },
   };
   const cfg=configs[vt]||configs.village;

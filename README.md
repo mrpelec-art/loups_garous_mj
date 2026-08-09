@@ -10,11 +10,17 @@ Ouvrez simplement `index.html` dans un navigateur (mobile ou desktop) — aucune
 
 ## Rôles inclus
 
-Village de base (Ancien, Voyante, Sorcière, Salvateur, Chasseur) + Loups-Garous, et une sélection de rôles classiques et d'extension qui se débloquent automatiquement selon le nombre de joueurs (7 à 30) : Cupidon, Ange, Corbeau, Idiot du Village, Montreur d'Ours, Voleur, Loup Blanc, Petite Fille, Bouc Émissaire, Joueur de Flûte, Enfant Sauvage, Renard, Deux Sœurs, Trois Frères.
+**Débloqués automatiquement** selon le nombre de joueurs (7 à 30) : Ancien, Voyante, Sorcière, Salvateur, Chasseur, Loups-Garous, Cupidon, Ange, Corbeau, Idiot du Village, Montreur d'Ours, Voleur, Loup Blanc, Petite Fille, Bouc Émissaire, Joueur de Flûte, Enfant Sauvage, Renard, Deux Sœurs, Trois Frères.
 
-Rôles et mécaniques vérifiés par rapport au [wiki Loup-Garou (Fandom)](https://loupgarou.fandom.com/fr/wiki/Liste_des_r%C3%B4les). Rôles plus rares volontairement laissés de côté pour l'instant (matériel/complexité supplémentaires) : Chevalier à l'Épée Rouillée, Chien-Loup, Comédien, Grand Méchant Loup, Infect Père des Loups, Abominable Sectaire, Gitane, Juge Bègue, Servante Dévouée, Villageois-Villageois — à ajouter sur demande.
+**Rôles rares** (désactivés par défaut — à cocher manuellement dans l'onglet « Joueurs & Rôles » si vous avez assez de joueurs) : Villageois-Villageois, Chevalier à l'Épée Rouillée, Chien-Loup, Grand Méchant Loup, Infect Père des Loups, Servante Dévouée, Abominable Sectaire, Gitane, Juge Bègue, Comédien.
 
-Le MJ peut à tout moment activer/désactiver des rôles manuellement dans l'onglet « Joueurs & Rôles ».
+Deux de ces rôles rares sont simplifiés faute de composants physiques dédiés :
+- **Comédien** : ses 3 cartes de rechange se choisissent dans l'onglet ③ Options ; l'app rappelle chaque nuit qu'il peut les utiliser, mais l'effet est appliqué manuellement par le MJ.
+- **Gitane** : au lieu des cartes Spiritisme, elle invoque un défunt et l'app révèle directement son rôle en plein écran.
+
+Rôles et mécaniques vérifiés par rapport au [wiki Loup-Garou (Fandom)](https://loupgarou.fandom.com/fr/wiki/Liste_des_r%C3%B4les).
+
+Le MJ peut à tout moment activer/désactiver n'importe quel rôle manuellement dans l'onglet « Joueurs & Rôles ». Attention : plus vous cochez de rôles, plus il faut de joueurs pour tous les distribuer (l'app vous avertit si ça ne rentre pas).
 
 ## Inscription en ligne (optionnel)
 
