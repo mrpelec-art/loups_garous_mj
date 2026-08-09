@@ -331,13 +331,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-se
         </div>
         <div id="inscriptionActive" class="hidden">
           <div style="display:flex;gap:14px;align-items:center;margin-bottom:12px;">
-            <div id="qrHolder" style="background:#fff;border-radius:8px;padding:6px;flex-shrink:0;line-height:0;"></div>
+            <div id="qrHolder" style="background:#fff;border-radius:8px;padding:6px;flex-shrink:0;line-height:0;min-width:40px;min-height:40px;"></div>
             <div style="min-width:0;">
               <div style="font-size:.65rem;color:var(--gris2);text-transform:uppercase;letter-spacing:.1em;">Code de la partie</div>
               <div style="font-family:Georgia,serif;font-size:1.6rem;color:var(--or2);font-weight:700;letter-spacing:.12em;" id="codeText">—</div>
               <div style="font-size:.72rem;color:var(--creme2);margin-top:4px;" id="regCountText">0 inscrit·e</div>
             </div>
           </div>
+          <div style="font-size:.68rem;color:var(--gris2);margin-bottom:10px;word-break:break-all;">Lien direct : <a id="regLinkText" href="#" target="_blank" style="color:var(--violet3);">—</a></div>
           <button class="btn-sec" style="margin-bottom:0;" onclick="importerInscrits()" id="importBtn" disabled>Importer les inscrits</button>
         </div>
       </div>
@@ -2610,10 +2611,19 @@ function inscriptionUrl(code){
 }
 
 function renderQr(code){
-  const qr = qrcode(0, 'M'); // typeNumber 0 = taille détectée automatiquement
-  qr.addData(inscriptionUrl(code));
-  qr.make();
-  document.getElementById('qrHolder').innerHTML = qr.createSvgTag({cellSize:4, margin:2});
+  const url = inscriptionUrl(code);
+  const linkEl = document.getElementById('regLinkText');
+  if(linkEl){ linkEl.textContent = url; linkEl.href = url; }
+  try{
+    if(typeof qrcode !== 'function') throw new Error('bibliothèque qrcode.js non chargée');
+    const qr = qrcode(0, 'M'); // typeNumber 0 = taille détectée automatiquement
+    qr.addData(url);
+    qr.make();
+    document.getElementById('qrHolder').innerHTML = qr.createSvgTag({cellSize:4, margin:2});
+  }catch(e){
+    console.error('QR code : échec de génération —', e);
+    document.getElementById('qrHolder').innerHTML = '<div style="width:80px;height:80px;display:flex;align-items:center;justify-content:center;font-size:.6rem;color:#900;text-align:center;padding:4px;">QR indisponible — utilisez le lien ci-dessous</div>';
+  }
 }
 
 function watchRegistrations(code){
