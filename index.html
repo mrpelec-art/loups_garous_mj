@@ -728,6 +728,7 @@ let S = {
   duoVillages: {},           // {A:true,B:true,...} labels actuellement reliés à ce code
   duoSendTargetId: null,     // joueur en attente de confirmation d'envoi
   duoPendingImport: null,    // {id,fromVillage,playerName,roleId} transfert entrant en attente d'accueil
+  duoPendingImportNext: null,// callback à reprendre une fois cet accueil confirmé (chaînage de la file)
   duoQueuedImports: [],      // transferts reçus avant même le démarrage de CETTE partie (traités une fois lancée)
   gameStarted: false,        // true une fois "Commencer la partie" cliqué
   // Alternance : altMap[key] = 'pair'|'impair'  (quelle nuit le rôle est actif)
@@ -1027,11 +1028,9 @@ function startGame(){
   document.getElementById('screen-setup').style.display='none';
   document.getElementById('screen-game').style.display='block';
   renderPlayers(); renderContent();
-  // Traiter les transferts reçus pendant que cette partie n'était pas encore lancée
-  if(S.duoQueuedImports.length){
-    const queue=S.duoQueuedImports; S.duoQueuedImports=[];
-    queue.forEach(t=>duoOnIncoming(t));
-  }
+  // Les éventuels transferts déjà reçus (avant même que cette partie ne démarre)
+  // restent en file — ils seront proposés au moment rituel : à la fin de la
+  // toute première journée, juste après le vote (voir transitionToNight()).
 }
 
 // ============================================================
@@ -1313,8 +1312,9 @@ function renderDuoBar(){
     const txt=others.length
       ? `${others.length} village${others.length>1?'s':''} lié${others.length>1?'s':''} (${others.join(', ')})`
       : 'en attente d\'un autre village…';
-    const queueNote=(!S.gameStarted&&S.duoQueuedImports.length)
-      ?`<div style="margin-top:6px;font-size:.64rem;color:var(--or2);">⏳ ${S.duoQueuedImports.length} joueur${S.duoQueuedImports.length>1?'s':''} en attente — accueil dès le lancement de la partie.</div>`:'';
+    const waitReason=!S.gameStarted?'dès le lancement de la partie':'après le prochain vote';
+    const queueNote=S.duoQueuedImports.length
+      ?`<div style="margin-top:6px;font-size:.64rem;color:var(--or2);">⏳ ${S.duoQueuedImports.length} joueur${S.duoQueuedImports.length>1?'s':''} en attente — accueil ${waitReason}.</div>`:'';
     html=`<div onclick="openDuoModal()" style="cursor:pointer;font-size:.66rem;color:${color};display:flex;align-items:center;gap:6px;">
       <span style="width:7px;height:7px;border-radius:50%;background:${color};flex-shrink:0;"></span>
       <span>🔗 Village ${S.duoVillage} — ${txt}</span>
@@ -1412,15 +1412,29 @@ function duoBuildRoleOptions(){
 }
 
 // Appelé depuis le script Firebase (module) quand un transfert nous est destiné.
+// Rituel du jeu : un départ se décide AVANT le vote, un accueil se propose
+// APRÈS le vote. On ne montre donc jamais ce transfert tout de suite — il est
+// simplement mis en file, et proposé au moment venu par duoCheckArrivals()
+// (déclenché juste avant que la nuit ne tombe, une fois la journée close).
 function duoOnIncoming(transfer){
-  if(!S.gameStarted){
-    // Notre partie n'a pas encore démarré (pas de joueurs à accueillir dedans) :
-    // on met de côté, ce sera traité juste après "Commencer la partie →".
-    S.duoQueuedImports.push(transfer);
-    renderDuoBar();
-    return;
+  S.duoQueuedImports.push(transfer);
+  renderDuoBar();
+  if(S.gameStarted&&S.phase!=='nuit'){
+    // Simple rappel visuel immédiat si on est déjà en pleine journée (le
+    // joueur ne sera accueilli qu'au passage à la nuit, pas avant).
+    renderContent();
   }
+}
+
+// Point d'entrée : à appeler juste avant de faire basculer la partie vers la
+// nuit suivante. Si des arrivées sont en attente, les propose une par une
+// (l'accueil de chacune relance ce même contrôle) ; sinon laisse la nuit
+// tomber normalement via `next`.
+function duoCheckArrivals(next){
+  if(!S.duoQueuedImports.length){ next(); return; }
+  const transfer=S.duoQueuedImports.shift();
   S.duoPendingImport=transfer;
+  S.duoPendingImportNext=next;
   const rd=transfer.roleId?getRDef(transfer.roleId):null;
   document.getElementById('duoImportDesc').textContent=`${transfer.playerName} arrive du Village ${transfer.fromVillage} avec le rôle : ${rd?rd.nom:'Villageois'}.`;
   const conflict=transfer.roleId&&duoRoleConflict(transfer.roleId);
@@ -1433,10 +1447,12 @@ function duoOnIncoming(transfer){
   } else {
     conflictBox.classList.add('hidden');
   }
+  renderDuoBar();
   document.getElementById('duoImportModal').classList.remove('hidden');
 }
 function confirmDuoImport(){
   const transfer=S.duoPendingImport;
+  const next=S.duoPendingImportNext;
   if(!transfer) return;
   document.getElementById('duoImportModal').classList.add('hidden');
   let roleId=transfer.roleId||null;
@@ -1449,9 +1465,10 @@ function confirmDuoImport(){
   if(roleId) S.rolesActifs.add(roleId);
   S.nbJ=S.joueurs.length;
   if(typeof window.duoMarkConsumed==='function') window.duoMarkConsumed(transfer.id);
-  S.duoPendingImport=null;
-  renderPlayers(); renderContent();
+  S.duoPendingImport=null; S.duoPendingImportNext=null;
+  renderPlayers(); renderDuoBar();
   alert(`✅ ${transfer.playerName} rejoint le Village ${S.duoVillage}${roleId?` en tant que ${getRDef(roleId)?.nom}`:' en tant que Villageois'}.`);
+  if(typeof next==='function') next(); else renderContent();
 }
 
 // ============================================================
@@ -2318,6 +2335,13 @@ function renderJour(area){ try {
     const noms=S.boucExcludedIds.map(id=>S.joueurs[id]?.nom||'?').join(', ');
     rappels.push(`<div class="jr-item warn">⚠️ Bouc Émissaire : <strong>${noms}</strong> ne peuvent pas voter aujourd'hui.</div>`);
   }
+  // Partie liée à d'autres villages : départ avant le vote, arrivées après.
+  if(S.duoLinked&&duoOtherVillages().length){
+    rappels.push(`<div class="jr-item">🔀 Un joueur souhaite quitter le village ? C'est <strong>avant le vote</strong> (bouton ↗ à côté de son nom).</div>`);
+  }
+  if(S.duoQueuedImports.length){
+    rappels.push(`<div class="jr-item">⏳ ${S.duoQueuedImports.length} arrivée${S.duoQueuedImports.length>1?'s':''} en attente — proposée${S.duoQueuedImports.length>1?'s':''} juste <strong>après ce vote</strong>.</div>`);
+  }
 
   const rappelHTML=rappels.length?`<div class="jour-rappels"><div class="jr-title">Rappels de début de journée</div>${rappels.join('')}</div>`:'';
 
@@ -2427,7 +2451,12 @@ function elimLeader(){
 // ============================================================
 // NAVIGATION
 // ============================================================
+// Porte d'entrée : avant de laisser la nuit tomber, on vérifie s'il y a des
+// arrivées de village en attente à proposer (rituel du matin, après le vote).
 function transitionToNight(){
+  duoCheckArrivals(doTransitionToNight);
+}
+function doTransitionToNight(){
   const ov=document.getElementById('nightOverlay');
   document.getElementById('nightTxt').textContent='La nuit tombe…';
   ov.classList.add('active');
